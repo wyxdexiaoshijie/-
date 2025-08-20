@@ -4,8 +4,37 @@ import type React from "react"
 
 import { useState, useRef, useEffect } from "react"
 import { Play, Pause, SkipBack, SkipForward, Volume2, Phone, MessageCircle, X } from "lucide-react"
-import { MOCK_MUSIC, MOCK_SLEEP_MASTERS } from "@/lib/constants"
 import Image from "next/image"
+import { musicAPI, sleepMasterAPI } from "@/lib/services/apiService"
+
+interface Music {
+  _id: string;
+  title: string;
+  artist: string;
+  duration: string;
+  cover: string;
+  url: string;
+  category: string;
+  playCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface SleepMaster {
+  _id: string;
+  name: string;
+  avatar: string;
+  rating: number;
+  price: string;
+  specialty: string;
+  online: boolean;
+  description: string;
+  experience: number;
+  languages: string[];
+  availableTime: string[];
+  createdAt: string;
+  updatedAt: string;
+}
 
 interface ContentPageProps {
   onNavigate: (page: string, data?: any) => void
@@ -27,7 +56,39 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
   const [duration, setDuration] = useState(globalMusicState?.duration || 0)
   const [volume, setVolume] = useState(1)
   const [audioError, setAudioError] = useState(false)
+  const [music, setMusic] = useState<Music[]>([])
+  const [sleepMasters, setSleepMasters] = useState<SleepMaster[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
+
+  // 获取音乐和助眠师数据
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true)
+        const [musicResponse, sleepMastersResponse] = await Promise.all([
+          musicAPI.getMusic({ limit: 20 }),
+          sleepMasterAPI.getSleepMasters({ limit: 20 })
+        ])
+
+        if (musicResponse.success) {
+          setMusic(musicResponse.data)
+        }
+
+        if (sleepMastersResponse.success) {
+          setSleepMasters(sleepMastersResponse.data)
+        }
+      } catch (err) {
+        setError('获取数据失败')
+        console.error('获取数据错误:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [])
 
   // 同步全局音乐状态
   useEffect(() => {
@@ -71,9 +132,11 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
     const handleEnded = () => {
       setIsPlaying(false)
       // 自动播放下一首
-      const currentIndex = MOCK_MUSIC.findIndex((track) => track.id === currentTrack?.id)
-      const nextTrack = MOCK_MUSIC[(currentIndex + 1) % MOCK_MUSIC.length]
-      playTrack(nextTrack)
+      const currentIndex = music.findIndex((track) => track._id === currentTrack?._id)
+      const nextTrack = music[(currentIndex + 1) % music.length]
+      if (nextTrack) {
+        playTrack(nextTrack)
+      }
     }
 
     const handleError = () => {
@@ -116,9 +179,9 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
       audio.removeEventListener("error", handleError)
       audio.removeEventListener("canplay", handleCanPlay)
     }
-  }, [currentTrack, isPlaying])
+  }, [currentTrack, isPlaying, music])
 
-  const playTrack = (track: any) => {
+  const playTrack = (track: Music) => {
     setCurrentTrack(track)
     setIsPlaying(true)
     setCurrentTime(0)
@@ -157,18 +220,18 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
   }
 
   const skipTrack = (direction: "prev" | "next") => {
-    if (!currentTrack) return
+    if (!currentTrack || music.length === 0) return
 
-    const currentIndex = MOCK_MUSIC.findIndex((track) => track.id === currentTrack.id)
+    const currentIndex = music.findIndex((track) => track._id === currentTrack._id)
     let nextIndex
 
     if (direction === "next") {
-      nextIndex = (currentIndex + 1) % MOCK_MUSIC.length
+      nextIndex = (currentIndex + 1) % music.length
     } else {
-      nextIndex = (currentIndex - 1 + MOCK_MUSIC.length) % MOCK_MUSIC.length
+      nextIndex = (currentIndex - 1 + music.length) % music.length
     }
 
-    playTrack(MOCK_MUSIC[nextIndex])
+    playTrack(music[nextIndex])
   }
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -207,6 +270,35 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
     const mins = Math.floor(seconds / 60)
     const secs = Math.floor(seconds % 60)
     return `${mins}:${secs.toString().padStart(2, "0")}`
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-900 to-purple-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <p className="text-white">加载中...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-900 to-purple-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">❌</div>
+          <h3 className="text-white text-lg font-medium mb-2">加载失败</h3>
+          <p className="text-slate-400 mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            重新加载
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -248,9 +340,9 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
           </h2>
 
           <div className="space-y-3">
-            {MOCK_MUSIC.map((track) => (
+            {music.map((track) => (
               <div
-                key={track.id}
+                key={track._id}
                 className="flex items-center space-x-4 p-4 bg-slate-800/30 rounded-xl hover:bg-slate-800/50 transition-colors"
               >
                 <div className="relative">
@@ -282,12 +374,12 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
                 <button
                   onClick={() => playTrack(track)}
                   className={`p-2 rounded-full transition-colors ${
-                    currentTrack?.id === track.id && isPlaying
+                    currentTrack?._id === track._id && isPlaying
                       ? "bg-blue-500 text-white"
                       : "bg-blue-500/20 text-blue-400 hover:bg-blue-500/30"
                   }`}
                 >
-                  {currentTrack?.id === track.id && isPlaying ? (
+                  {currentTrack?._id === track._id && isPlaying ? (
                     <Pause className="w-5 h-5" />
                   ) : (
                     <Play className="w-5 h-5" />
@@ -295,6 +387,13 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
                 </button>
               </div>
             ))}
+
+            {music.length === 0 && (
+              <div className="text-center py-8">
+                <div className="text-4xl mb-2">🎵</div>
+                <p className="text-slate-400">暂无音乐数据</p>
+              </div>
+            )}
           </div>
 
           {/* 音频专栏 */}
@@ -429,13 +528,13 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
           </h2>
 
           <div className="space-y-4">
-            {MOCK_SLEEP_MASTERS.map((master) => (
+            {sleepMasters.map((master) => (
               <div
-                key={master.id}
+                key={master._id}
                 className="relative bg-slate-800/50 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/50"
               >
                 <button
-                  onClick={() => onNavigate("master-profile", { masterId: master.id, master })}
+                  onClick={() => onNavigate("master-profile", { masterId: master._id, master })}
                   className="absolute top-3 right-3 px-3 py-1.5 bg-blue-500/20 border border-blue-500/30 rounded-full text-blue-400 text-sm hover:bg-blue-500/30 transition-colors"
                 >
                   查看
@@ -510,6 +609,13 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
                 </div>
               </div>
             ))}
+
+            {sleepMasters.length === 0 && (
+              <div className="text-center py-8">
+                <div className="text-4xl mb-2">👥</div>
+                <p className="text-slate-400">暂无助眠师数据</p>
+              </div>
+            )}
           </div>
         </div>
       )}

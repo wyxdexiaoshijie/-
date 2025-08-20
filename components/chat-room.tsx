@@ -3,12 +3,15 @@
 import { useState, useEffect, useRef } from "react"
 import { ArrowLeft, Send, Mic, Phone } from "lucide-react"
 import Image from "next/image"
+import { openAICustom, createStreamingAIHandler } from "@/lib/utils"
+import { createMessageArray } from "@/lib/prompts"
 
 interface ChatMessage {
   id: number
   text: string
   sender: "user" | "other"
   time: string
+  isStreaming?: boolean // 新增属性，用于标记流式消息
 }
 
 interface ChatRoomProps {
@@ -72,7 +75,7 @@ export function ChatRoom({
     return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`
   }
 
-  const sendMessage = () => {
+  const sendMessage = async() => {
     if (!message.trim()) return
 
     const newMessage: ChatMessage = {
@@ -85,22 +88,98 @@ export function ChatRoom({
     setMessages([...messages, newMessage])
     setMessage("")
 
-    // 模拟对方回复
-    setTimeout(
-      () => {
-        const responses = ["谢谢你的分享 💕", "我理解你的感受", "这很有趣呢~", "继续说说吧", "你说得很对"]
+    try {
+      // 根据聊天类型选择对应的prompt
+      let promptType: keyof typeof import("@/lib/prompts").AI_PROMPTS;
+      
+      switch (chatType) {
+        case "tree-hole":
+          promptType = "TREE_HOLE_CHAT";
+          break;
+        case "star-map":
+          promptType = "STAR_CHAT";
+          break;
+        case "sleep-master":
+          promptType = "SLEEP_MASTER_SERVICE";
+          break;
+        default:
+          promptType = "SOCIAL_CHAT";
+      }
 
-        const autoReply: ChatMessage = {
-          id: messages.length + 2,
-          text: responses[Math.floor(Math.random() * responses.length)],
-          sender: "other",
-          time: "刚刚",
+      // 构建对话历史
+      const conversationHistory = messages
+        .filter(msg => msg.sender === "user" || msg.sender === "other")
+        .map(msg => ({
+          role: msg.sender === "user" ? "user" as const : "assistant" as const,
+          content: msg.text
+        }));
+
+      // 创建消息数组
+      const messagesForAI = createMessageArray(promptType, message, conversationHistory);
+
+      // 创建流式处理工具
+      const streamingHandler = createStreamingAIHandler(
+        (content: string, isStreaming: boolean) => {
+          // 更新或创建AI消息
+          setMessages(prev => {
+            const newMessages = [...prev];
+            const lastMessage = newMessages[newMessages.length - 1];
+            
+            if (lastMessage && lastMessage.sender === "other" && lastMessage.isStreaming) {
+              // 更新现有消息
+              lastMessage.text = content;
+            } else {
+              // 创建新的AI消息
+              newMessages.push({
+                id: newMessages.length + 1,
+                text: content,
+                sender: "other",
+                time: "刚刚",
+                isStreaming: true
+              });
+            }
+            
+            return newMessages;
+          });
+        },
+        (finalContent: string) => {
+          // 流式输出完成，移除流式标记
+          setMessages(prev => {
+            const newMessages = [...prev];
+            const lastMessage = newMessages[newMessages.length - 1];
+            if (lastMessage && lastMessage.sender === "other" && lastMessage.isStreaming) {
+              lastMessage.text = finalContent;
+              delete lastMessage.isStreaming;
+            }
+            return newMessages;
+          });
         }
+      );
 
-        setMessages((prev) => [...prev, autoReply])
-      },
-      1000 + Math.random() * 2000,
-    )
+      // 调用AI接口
+      const response = await openAICustom(
+        "gpt-3.5-turbo",
+        messagesForAI,
+        {
+          stream: true,
+          onStreamChunk: streamingHandler.handleChunk
+        }
+      );
+
+      // 流式输出完成
+      streamingHandler.handleComplete();
+
+    } catch (error) {
+      console.error('AI调用失败:', error);
+      // 添加错误消息
+      const errorMessage: ChatMessage = {
+        id: messages.length + 2,
+        text: "抱歉，AI服务暂时不可用，请稍后再试。",
+        sender: "other",
+        time: "刚刚",
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    }
   }
 
   const getBackgroundStyle = () => {

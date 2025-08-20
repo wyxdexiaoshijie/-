@@ -1,10 +1,31 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Search, Plus, Star, MessageSquare, Sparkles } from "lucide-react"
-import { MOCK_DREAMS } from "@/lib/constants"
 import Image from "next/image"
 import { EnhancedFeatures, QuickActions } from "./enhanced-features"
+import { dreamAPI } from "@/lib/services/apiService"
+
+interface Dream {
+  _id: string;
+  title: string;
+  images: string[];
+  description: string;
+  content: string;
+  likes: number;
+  comments: number;
+  author: string;
+  authorId: {
+    _id: string;
+    username: string;
+    avatar: string;
+  };
+  tags: string[];
+  interpretation: string;
+  isFollowing: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
 
 interface HomePageProps {
   onNavigate: (page: string, data?: any) => void
@@ -14,22 +35,95 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [contentType, setContentType] = useState<"hot" | "following">("hot")
   const [showEnhancedFeatures, setShowEnhancedFeatures] = useState(false)
+  const [dreams, setDreams] = useState<Dream[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // 获取梦境数据
+  useEffect(() => {
+    const fetchDreams = async () => {
+      try {
+        setLoading(true)
+        const response = await dreamAPI.getDreams({ limit: 20 })
+        if (response.success) {
+          setDreams(response.data)
+        } else {
+          setError('获取梦境数据失败')
+        }
+      } catch (err) {
+        setError('网络请求失败')
+        console.error('获取梦境数据错误:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchDreams()
+  }, [])
 
   const filteredDreams = useMemo(() => {
     if (!searchQuery.trim()) {
-      return contentType === "hot" ? MOCK_DREAMS : MOCK_DREAMS.filter((dream) => dream.isFollowing)
+      return contentType === "hot" ? dreams : dreams.filter((dream) => dream.isFollowing)
     }
 
-    return MOCK_DREAMS.filter(
+    return dreams.filter(
       (dream) =>
         dream.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         dream.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         dream.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())),
     )
-  }, [searchQuery, contentType])
+  }, [searchQuery, contentType, dreams])
 
   const leftColumnDreams = filteredDreams.filter((_, index) => index % 2 === 0)
   const rightColumnDreams = filteredDreams.filter((_, index) => index % 2 === 1)
+
+  // 处理梦境点击
+  const handleDreamClick = (dream: Dream) => {
+    // 转换数据格式以兼容现有接口
+    const dreamData = {
+      id: dream._id,
+      title: dream.title,
+      images: dream.images,
+      description: dream.description,
+      content: dream.content,
+      likes: dream.likes,
+      comments: dream.comments,
+      author: dream.author,
+      tags: dream.tags,
+      interpretation: dream.interpretation,
+      isFollowing: dream.isFollowing,
+    }
+    onNavigate("dream-detail", dreamData)
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <p className="text-white">加载中...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">❌</div>
+          <h3 className="text-white text-lg font-medium mb-2">加载失败</h3>
+          <p className="text-slate-400 mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            重新加载
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen pb-20 relative">
@@ -145,8 +239,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="flex-1 space-y-3">
             {leftColumnDreams.map((dream, index) => (
               <div
-                key={dream.id}
-                onClick={() => onNavigate("dream-detail", dream)}
+                key={dream._id}
+                onClick={() => handleDreamClick(dream)}
                 className="bg-slate-800/50 rounded-2xl overflow-hidden hover:scale-[1.02] transition-all duration-300 cursor-pointer shadow-lg backdrop-blur-sm border border-slate-700/30"
               >
                 <div className="relative">
@@ -169,7 +263,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   {/* 标签 */}
                   <div className="absolute top-3 left-3">
                     <span className="bg-blue-500/90 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm font-medium">
-                      #{dream.tags[0]}
+                      #{dream.tags[0] || '梦境'}
                     </span>
                   </div>
 
@@ -206,8 +300,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="flex-1 space-y-3">
             {rightColumnDreams.map((dream, index) => (
               <div
-                key={dream.id}
-                onClick={() => onNavigate("dream-detail", dream)}
+                key={dream._id}
+                onClick={() => handleDreamClick(dream)}
                 className="bg-slate-800/50 rounded-2xl overflow-hidden hover:scale-[1.02] transition-all duration-300 cursor-pointer shadow-lg backdrop-blur-sm border border-slate-700/30"
               >
                 <div className="relative">
@@ -230,7 +324,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   {/* 标签 */}
                   <div className="absolute top-3 left-3">
                     <span className="bg-purple-500/90 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm font-medium">
-                      #{dream.tags[0]}
+                      #{dream.tags[0] || '梦境'}
                     </span>
                   </div>
 
@@ -269,6 +363,20 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <div className="text-6xl mb-4">🔍</div>
             <h3 className="text-white text-lg font-medium mb-2">没有找到相关梦境</h3>
             <p className="text-slate-400">试试其他关键词吧</p>
+          </div>
+        )}
+
+        {filteredDreams.length === 0 && !searchQuery && !loading && (
+          <div className="text-center py-12">
+            <div className="text-6xl mb-4">💭</div>
+            <h3 className="text-white text-lg font-medium mb-2">暂无梦境数据</h3>
+            <p className="text-slate-400">成为第一个分享梦境的人吧</p>
+            <button
+              onClick={() => onNavigate("upload-dream")}
+              className="mt-4 px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+            >
+              上传梦境
+            </button>
           </div>
         )}
       </div>

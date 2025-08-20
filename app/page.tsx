@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { StarlightParticles } from "@/components/starlight-particles"
 import { BottomNavigation } from "@/components/bottom-navigation"
 import { HomePage } from "@/components/home-page"
@@ -34,6 +34,7 @@ import { RateMasterPage } from "@/components/rate-master-page"
 import { BookServicePage } from "@/components/book-service-page"
 import { MessagesPage } from "@/components/messages-page"
 import { UniversalChat } from "@/components/universal-chat"
+import { openAICustom } from "@/lib/utils"
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("home")
@@ -57,6 +58,10 @@ export default function App() {
   // 星图聊天会话
   const [activeChatSessions, setActiveChatSessions] = useState<any[]>([])
 
+  useEffect(() => {
+      // const res = openAICustom('gpt-4o-mini',[{role:'user',content:'你是谁？你是什么大模型？'}])
+      // console.log('回答我',res)
+  }, [])
   const handleNavigate = (page: string, data?: any) => {
     // 检查是否需要登录
     const requiresLogin = ["tree-hole", "star-map", "dream", "content", "profile", "upload-dream", "messages"]

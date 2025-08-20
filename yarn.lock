@@ -47,6 +47,136 @@
   dependencies:
     tslib "^2.4.0"
 
+"@esbuild/aix-ppc64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/aix-ppc64/download/@esbuild/aix-ppc64-0.25.9.tgz#bef96351f16520055c947aba28802eede3c9e9a9"
+  integrity sha1-vvljUfFlIAVclHq6KIAu7ePJ6ak=
+
+"@esbuild/android-arm64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/android-arm64/download/@esbuild/android-arm64-0.25.9.tgz#d2e70be7d51a529425422091e0dcb90374c1546c"
+  integrity sha1-0ucL59UaUpQlQiCR4Ny5A3TBVGw=
+
+"@esbuild/android-arm@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/android-arm/download/@esbuild/android-arm-0.25.9.tgz#d2a753fe2a4c73b79437d0ba1480e2d760097419"
+  integrity sha1-0qdT/ipMc7eUN9C6FIDi12AJdBk=
+
+"@esbuild/android-x64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/android-x64/download/@esbuild/android-x64-0.25.9.tgz#5278836e3c7ae75761626962f902a0d55352e683"
+  integrity sha1-UniDbjx651dhYmli+QKg1VNS5oM=
+
+"@esbuild/darwin-arm64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/darwin-arm64/download/@esbuild/darwin-arm64-0.25.9.tgz#f1513eaf9ec8fa15dcaf4c341b0f005d3e8b47ae"
+  integrity sha1-8VE+r57I+hXcr0w0Gw8AXT6LR64=
+
+"@esbuild/darwin-x64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/darwin-x64/download/@esbuild/darwin-x64-0.25.9.tgz#e27dbc3b507b3a1cea3b9280a04b8b6b725f82be"
+  integrity sha1-4n28O1B7OhzqO5KAoEuLa3Jfgr4=
+
+"@esbuild/freebsd-arm64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/freebsd-arm64/download/@esbuild/freebsd-arm64-0.25.9.tgz#364e3e5b7a1fd45d92be08c6cc5d890ca75908ca"
+  integrity sha1-Nk4+W3of1F2SvgjGzF2JDKdZCMo=
+
+"@esbuild/freebsd-x64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/freebsd-x64/download/@esbuild/freebsd-x64-0.25.9.tgz#7c869b45faeb3df668e19ace07335a0711ec56ab"
+  integrity sha1-fIabRfrrPfZo4ZrOBzNaBxHsVqs=
+
+"@esbuild/linux-arm64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/linux-arm64/download/@esbuild/linux-arm64-0.25.9.tgz#48d42861758c940b61abea43ba9a29b186d6cb8b"
+  integrity sha1-SNQoYXWMlAthq+pDupopsYbWy4s=
+
+"@esbuild/linux-arm@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/linux-arm/download/@esbuild/linux-arm-0.25.9.tgz#6ce4b9cabf148274101701d112b89dc67cc52f37"
+  integrity sha1-bOS5yr8UgnQQFwHREridxnzFLzc=
+
+"@esbuild/linux-ia32@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/linux-ia32/download/@esbuild/linux-ia32-0.25.9.tgz#207e54899b79cac9c26c323fc1caa32e3143f1c4"
+  integrity sha1-IH5UiZt5ysnCbDI/wcqjLjFD8cQ=
+
+"@esbuild/linux-loong64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/linux-loong64/download/@esbuild/linux-loong64-0.25.9.tgz#0ba48a127159a8f6abb5827f21198b999ffd1fc0"
+  integrity sha1-C6SKEnFZqPartYJ/IRmLmZ/9H8A=
+
+"@esbuild/linux-mips64el@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/linux-mips64el/download/@esbuild/linux-mips64el-0.25.9.tgz#a4d4cc693d185f66a6afde94f772b38ce5d64eb5"
+  integrity sha1-pNTMaT0YX2amr96U93KzjOXWTrU=
+
+"@esbuild/linux-ppc64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/linux-ppc64/download/@esbuild/linux-ppc64-0.25.9.tgz#0f5805c1c6d6435a1dafdc043cb07a19050357db"
+  integrity sha1-D1gFwcbWQ1odr9wEPLB6GQUDV9s=
+
+"@esbuild/linux-riscv64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/linux-riscv64/download/@esbuild/linux-riscv64-0.25.9.tgz#6776edece0f8fca79f3386398b5183ff2a827547"
+  integrity sha1-Z3bt7OD4/KefM4Y5i1GD/yqCdUc=
+
+"@esbuild/linux-s390x@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/linux-s390x/download/@esbuild/linux-s390x-0.25.9.tgz#3f6f29ef036938447c2218d309dc875225861830"
+  integrity sha1-P28p7wNpOER8IhjTCdyHUiWGGDA=
+
+"@esbuild/linux-x64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/linux-x64/download/@esbuild/linux-x64-0.25.9.tgz#831fe0b0e1a80a8b8391224ea2377d5520e1527f"
+  integrity sha1-gx/gsOGoCouDkSJOojd9VSDhUn8=
+
+"@esbuild/netbsd-arm64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/netbsd-arm64/download/@esbuild/netbsd-arm64-0.25.9.tgz#06f99d7eebe035fbbe43de01c9d7e98d2a0aa548"
+  integrity sha1-BvmdfuvgNfu+Q94BydfpjSoKpUg=
+
+"@esbuild/netbsd-x64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/netbsd-x64/download/@esbuild/netbsd-x64-0.25.9.tgz#db99858e6bed6e73911f92a88e4edd3a8c429a52"
+  integrity sha1-25mFjmvtbnORH5Kojk7dOoxCmlI=
+
+"@esbuild/openbsd-arm64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/openbsd-arm64/download/@esbuild/openbsd-arm64-0.25.9.tgz#afb886c867e36f9d86bb21e878e1185f5d5a0935"
+  integrity sha1-r7iGyGfjb52GuyHoeOEYX11aCTU=
+
+"@esbuild/openbsd-x64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/openbsd-x64/download/@esbuild/openbsd-x64-0.25.9.tgz#30855c9f8381fac6a0ef5b5f31ac6e7108a66ecf"
+  integrity sha1-MIVcn4OB+sag71tfMaxucQimbs8=
+
+"@esbuild/openharmony-arm64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/openharmony-arm64/download/@esbuild/openharmony-arm64-0.25.9.tgz#2f2144af31e67adc2a8e3705c20c2bd97bd88314"
+  integrity sha1-LyFErzHmetwqjjcFwgwr2XvYgxQ=
+
+"@esbuild/sunos-x64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/sunos-x64/download/@esbuild/sunos-x64-0.25.9.tgz#69b99a9b5bd226c9eb9c6a73f990fddd497d732e"
+  integrity sha1-abmam1vSJsnrnGpz+ZD93Ul9cy4=
+
+"@esbuild/win32-arm64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/win32-arm64/download/@esbuild/win32-arm64-0.25.9.tgz#d789330a712af916c88325f4ffe465f885719c6b"
+  integrity sha1-14kzCnEq+RbIgyX0/+Rl+IVxnGs=
+
+"@esbuild/win32-ia32@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/win32-ia32/download/@esbuild/win32-ia32-0.25.9.tgz#52fc735406bd49688253e74e4e837ac2ba0789e3"
+  integrity sha1-UvxzVAa9SWiCU+dOToN6wroHieM=
+
+"@esbuild/win32-x64@0.25.9":
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/@esbuild/win32-x64/download/@esbuild/win32-x64-0.25.9.tgz#585624dc829cfb6e7c0aa6c3ca7d7e6daa87e34f"
+  integrity sha1-WFYk3IKc+258CqbDyn1+baqH408=
+
 "@floating-ui/core@^1.7.3":
   version "1.7.3"
   resolved "http://r.npm.sankuai.com/@floating-ui/core/download/@floating-ui/core-1.7.3.tgz#462d722f001e23e46d86fd2bd0d21b7693ccb8b7"
@@ -224,6 +354,13 @@
   dependencies:
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
+
+"@mongodb-js/saslprep@^1.1.9":
+  version "1.3.0"
+  resolved "http://r.npm.sankuai.com/@mongodb-js/saslprep/download/@mongodb-js/saslprep-1.3.0.tgz#75bb770b4b0908047b6c6ac2ec841047660e1c82"
+  integrity sha1-dbt3C0sJCAR7bGrC7IQQR2YOHII=
+  dependencies:
+    sparse-bitfield "^3.0.3"
 
 "@napi-rs/wasm-runtime@^0.2.11":
   version "0.2.12"
@@ -993,28 +1130,6 @@
   resolved "http://r.npm.sankuai.com/@radix-ui/rect/download/@radix-ui/rect-1.1.0.tgz#f817d1d3265ac5415dadc67edab30ae196696438"
   integrity sha1-+BfR0yZaxUFdrcZ+2rMK4ZZpZDg=
 
-"@reduxjs/toolkit@1.x.x || 2.x.x":
-  version "2.8.2"
-  resolved "http://r.npm.sankuai.com/@reduxjs/toolkit/download/@reduxjs/toolkit-2.8.2.tgz#f4e9f973c6fc930c1e0f3bf462cc95210c28f5f9"
-  integrity sha1-9On5c8b8kwweDzv0YsyVIQwo9fk=
-  dependencies:
-    "@standard-schema/spec" "^1.0.0"
-    "@standard-schema/utils" "^0.3.0"
-    immer "^10.0.3"
-    redux "^5.0.1"
-    redux-thunk "^3.1.0"
-    reselect "^5.1.0"
-
-"@standard-schema/spec@^1.0.0":
-  version "1.0.0"
-  resolved "http://r.npm.sankuai.com/@standard-schema/spec/download/@standard-schema/spec-1.0.0.tgz#f193b73dc316c4170f2e82a881da0f550d551b9c"
-  integrity sha1-8ZO3PcMWxBcPLoKogdoPVQ1VG5w=
-
-"@standard-schema/utils@^0.3.0":
-  version "0.3.0"
-  resolved "http://r.npm.sankuai.com/@standard-schema/utils/download/@standard-schema/utils-0.3.0.tgz#3d5e608f16c2390c10528e98e59aef6bf73cae7b"
-  integrity sha1-PV5gjxbCOQwQUo6Y5Zrva/c8rns=
-
 "@swc/counter@0.1.3":
   version "0.1.3"
   resolved "http://r.npm.sankuai.com/@swc/counter/download/@swc/counter-0.1.3.tgz#cc7463bd02949611c6329596fccd2b0ec782b0e9"
@@ -1223,10 +1338,17 @@
   dependencies:
     csstype "^3.0.2"
 
-"@types/use-sync-external-store@^0.0.6":
-  version "0.0.6"
-  resolved "http://r.npm.sankuai.com/@types/use-sync-external-store/download/@types/use-sync-external-store-0.0.6.tgz#60be8d21baab8c305132eb9cb912ed497852aadc"
-  integrity sha1-YL6NIbqrjDBRMuucuRLtSXhSqtw=
+"@types/webidl-conversions@*":
+  version "7.0.3"
+  resolved "http://r.npm.sankuai.com/@types/webidl-conversions/download/@types/webidl-conversions-7.0.3.tgz#1306dbfa53768bcbcfc95a1c8cde367975581859"
+  integrity sha1-Ewbb+lN2i8vPyVocjN42eXVYGFk=
+
+"@types/whatwg-url@^11.0.2":
+  version "11.0.5"
+  resolved "http://r.npm.sankuai.com/@types/whatwg-url/download/@types/whatwg-url-11.0.5.tgz#aaa2546e60f0c99209ca13360c32c78caf2c409f"
+  integrity sha1-qqJUbmDwyZIJyhM2DDLHjK8sQJ8=
+  dependencies:
+    "@types/webidl-conversions" "*"
 
 aria-hidden@^1.1.1, aria-hidden@^1.2.4:
   version "1.2.6"
@@ -1257,6 +1379,11 @@ browserslist@^4.24.4:
     node-releases "^2.0.19"
     update-browserslist-db "^1.1.3"
 
+bson@^6.10.4:
+  version "6.10.4"
+  resolved "http://r.npm.sankuai.com/bson/download/bson-6.10.4.tgz#d530733bb5bb16fb25c162e01a3344fab332fd2b"
+  integrity sha1-1TBzO7W7FvslwWLgGjNE+rMy/Ss=
+
 busboy@1.6.0:
   version "1.6.0"
   resolved "http://r.npm.sankuai.com/busboy/download/busboy-1.6.0.tgz#966ea36a9502e43cdb9146962523b92f531f6893"
@@ -1286,7 +1413,7 @@ client-only@0.0.1:
   resolved "http://r.npm.sankuai.com/client-only/download/client-only-0.0.1.tgz#38bba5d403c41ab150bff64a95c85013cf73bca1"
   integrity sha1-OLul1APEGrFQv/ZKlchQE89zvKE=
 
-clsx@^2.1.1:
+clsx@^2.0.0, clsx@^2.1.1:
   version "2.1.1"
   resolved "http://r.npm.sankuai.com/clsx/download/clsx-2.1.1.tgz#eed397c9fd8bd882bfb18deab7102049a2f32999"
   integrity sha1-7tOXyf2L2IK/sY3qtxAgSaLzKZk=
@@ -1415,7 +1542,14 @@ date-fns@4.1.0:
   resolved "http://r.npm.sankuai.com/date-fns/download/date-fns-4.1.0.tgz#64b3d83fff5aa80438f5b1a633c2e83b8a1c2d14"
   integrity sha1-ZLPYP/9aqAQ49bGmM8LoO4ocLRQ=
 
-decimal.js-light@^2.5.1:
+debug@4.x:
+  version "4.4.1"
+  resolved "http://r.npm.sankuai.com/debug/download/debug-4.4.1.tgz#e5a8bc6cbc4c6cd3e64308b0693a3d4fa550189b"
+  integrity sha1-5ai8bLxMbNPmQwiwaTo9T6VQGJs=
+  dependencies:
+    ms "^2.1.3"
+
+decimal.js-light@^2.4.1:
   version "2.5.1"
   resolved "http://r.npm.sankuai.com/decimal.js-light/download/decimal.js-light-2.5.1.tgz#134fd32508f19e208f4fb2f8dac0d2626a867934"
   integrity sha1-E0/TJQjxniCPT7L42sDSYmqGeTQ=
@@ -1469,20 +1603,47 @@ enhanced-resolve@^5.18.1:
     graceful-fs "^4.2.4"
     tapable "^2.2.0"
 
-es-toolkit@^1.37.1:
-  version "1.39.9"
-  resolved "http://r.npm.sankuai.com/es-toolkit/download/es-toolkit-1.39.9.tgz#6c75f868eb7b93da823de69fabf9bcd8384b8a9a"
-  integrity sha1-bHX4aOt7k9qCPeafq/m82DhLipo=
+esbuild@~0.25.0:
+  version "0.25.9"
+  resolved "http://r.npm.sankuai.com/esbuild/download/esbuild-0.25.9.tgz#15ab8e39ae6cdc64c24ff8a2c0aef5b3fd9fa976"
+  integrity sha1-FauOOa5s3GTCT/iiwK71s/2fqXY=
+  optionalDependencies:
+    "@esbuild/aix-ppc64" "0.25.9"
+    "@esbuild/android-arm" "0.25.9"
+    "@esbuild/android-arm64" "0.25.9"
+    "@esbuild/android-x64" "0.25.9"
+    "@esbuild/darwin-arm64" "0.25.9"
+    "@esbuild/darwin-x64" "0.25.9"
+    "@esbuild/freebsd-arm64" "0.25.9"
+    "@esbuild/freebsd-x64" "0.25.9"
+    "@esbuild/linux-arm" "0.25.9"
+    "@esbuild/linux-arm64" "0.25.9"
+    "@esbuild/linux-ia32" "0.25.9"
+    "@esbuild/linux-loong64" "0.25.9"
+    "@esbuild/linux-mips64el" "0.25.9"
+    "@esbuild/linux-ppc64" "0.25.9"
+    "@esbuild/linux-riscv64" "0.25.9"
+    "@esbuild/linux-s390x" "0.25.9"
+    "@esbuild/linux-x64" "0.25.9"
+    "@esbuild/netbsd-arm64" "0.25.9"
+    "@esbuild/netbsd-x64" "0.25.9"
+    "@esbuild/openbsd-arm64" "0.25.9"
+    "@esbuild/openbsd-x64" "0.25.9"
+    "@esbuild/openharmony-arm64" "0.25.9"
+    "@esbuild/sunos-x64" "0.25.9"
+    "@esbuild/win32-arm64" "0.25.9"
+    "@esbuild/win32-ia32" "0.25.9"
+    "@esbuild/win32-x64" "0.25.9"
 
 escalade@^3.2.0:
   version "3.2.0"
   resolved "http://r.npm.sankuai.com/escalade/download/escalade-3.2.0.tgz#011a3f69856ba189dffa7dc8fcce99d2a87903e5"
   integrity sha1-ARo/aYVroYnf+n3I/M6Z0qh5A+U=
 
-eventemitter3@^5.0.1:
-  version "5.0.1"
-  resolved "http://r.npm.sankuai.com/eventemitter3/download/eventemitter3-5.0.1.tgz#53f5ffd0a492ac800721bb42c66b841de96423c4"
-  integrity sha1-U/X/0KSSrIAHIbtCxmuEHelkI8Q=
+eventemitter3@^4.0.1:
+  version "4.0.7"
+  resolved "http://r.npm.sankuai.com/eventemitter3/download/eventemitter3-4.0.7.tgz#2de9b68f6528d5644ef5c59526a1b4a07306169f"
+  integrity sha1-Lem2j2Uo1WRO9cWVJqG0oHMGFp8=
 
 fast-equals@^5.0.1:
   version "5.2.2"
@@ -1494,6 +1655,11 @@ fraction.js@^4.3.7:
   resolved "http://r.npm.sankuai.com/fraction.js/download/fraction.js-4.3.7.tgz#06ca0085157e42fda7f9e726e79fefc4068840f7"
   integrity sha1-BsoAhRV+Qv2n+ecm55/vxAaIQPc=
 
+fsevents@~2.3.3:
+  version "2.3.3"
+  resolved "http://r.npm.sankuai.com/fsevents/download/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
+  integrity sha1-ysZAd4XQNnWipeGlMFxpezR9kNY=
+
 geist@^1.3.1:
   version "1.4.2"
   resolved "http://r.npm.sankuai.com/geist/download/geist-1.4.2.tgz#345a0a72681c7c75c5392e5810d4537d3d4d93b7"
@@ -1504,15 +1670,17 @@ get-nonce@^1.0.0:
   resolved "http://r.npm.sankuai.com/get-nonce/download/get-nonce-1.0.1.tgz#fdf3f0278073820d2ce9426c18f07481b1e0cdf3"
   integrity sha1-/fPwJ4Bzgg0s6UJsGPB0gbHgzfM=
 
+get-tsconfig@^4.7.5:
+  version "4.10.1"
+  resolved "http://r.npm.sankuai.com/get-tsconfig/download/get-tsconfig-4.10.1.tgz#d34c1c01f47d65a606c37aa7a177bc3e56ab4b2e"
+  integrity sha1-00wcAfR9ZaYGw3qnoXe8PlarSy4=
+  dependencies:
+    resolve-pkg-maps "^1.0.0"
+
 graceful-fs@^4.2.4:
   version "4.2.11"
   resolved "http://r.npm.sankuai.com/graceful-fs/download/graceful-fs-4.2.11.tgz#4183e4e8bf08bb6e05bbb2f7d2e0c8f712ca40e3"
   integrity sha1-QYPk6L8Iu24Fu7L30uDI9xLKQOM=
-
-immer@^10.0.3, immer@^10.1.1:
-  version "10.1.1"
-  resolved "http://r.npm.sankuai.com/immer/download/immer-10.1.1.tgz#206f344ea372d8ea176891545ee53ccc062db7bc"
-  integrity sha1-IG80TqNy2OoXaJFUXuU8zAYtt7w=
 
 input-otp@1.4.1:
   version "1.4.1"
@@ -1538,6 +1706,11 @@ jiti@^2.4.2:
   version "4.0.0"
   resolved "http://r.npm.sankuai.com/js-tokens/download/js-tokens-4.0.0.tgz#19203fb59991df98e3a287050d4647cdeaf32499"
   integrity sha1-GSA/tZmR35jjoocFDUZHzerzJJk=
+
+kareem@2.6.3:
+  version "2.6.3"
+  resolved "http://r.npm.sankuai.com/kareem/download/kareem-2.6.3.tgz#23168ec8ffb6c1abfd31b7169a6fb1dd285992ac"
+  integrity sha1-IxaOyP+2wav9MbcWmm+x3ShZkqw=
 
 lightningcss-darwin-arm64@1.30.1:
   version "1.30.1"
@@ -1607,6 +1780,11 @@ lightningcss@1.30.1:
     lightningcss-win32-arm64-msvc "1.30.1"
     lightningcss-win32-x64-msvc "1.30.1"
 
+lodash@^4.17.21:
+  version "4.17.21"
+  resolved "http://r.npm.sankuai.com/lodash/download/lodash-4.17.21.tgz#679591c564c3bffaae8454cf0b3df370c3d6911c"
+  integrity sha1-Z5WRxWTDv/quhFTPCz3zcMPWkRw=
+
 loose-envify@^1.4.0:
   version "1.4.0"
   resolved "http://r.npm.sankuai.com/loose-envify/download/loose-envify-1.4.0.tgz#71ee51fa7be4caec1a63839f7e682d8132d30caf"
@@ -1626,6 +1804,11 @@ magic-string@^0.30.17:
   dependencies:
     "@jridgewell/sourcemap-codec" "^1.5.0"
 
+memory-pager@^1.0.2:
+  version "1.5.0"
+  resolved "http://r.npm.sankuai.com/memory-pager/download/memory-pager-1.5.0.tgz#d8751655d22d384682741c972f2c3d6dfa3e66b5"
+  integrity sha1-2HUWVdItOEaCdByXLyw9bfo+ZrU=
+
 minipass@^7.0.4, minipass@^7.1.2:
   version "7.1.2"
   resolved "http://r.npm.sankuai.com/minipass/download/minipass-7.1.2.tgz#93a9626ce5e5e66bd4db86849e7515e92340a707"
@@ -1642,6 +1825,53 @@ mkdirp@^3.0.1:
   version "3.0.1"
   resolved "http://r.npm.sankuai.com/mkdirp/download/mkdirp-3.0.1.tgz#e44e4c5607fb279c168241713cc6e0fea9adcb50"
   integrity sha1-5E5MVgf7J5wWgkFxPMbg/qmty1A=
+
+mongodb-connection-string-url@^3.0.0:
+  version "3.0.2"
+  resolved "http://r.npm.sankuai.com/mongodb-connection-string-url/download/mongodb-connection-string-url-3.0.2.tgz#e223089dfa0a5fa9bf505f8aedcbc67b077b33e7"
+  integrity sha1-4iMInfoKX6m/UF+K7cvGewd7M+c=
+  dependencies:
+    "@types/whatwg-url" "^11.0.2"
+    whatwg-url "^14.1.0 || ^13.0.0"
+
+mongodb@^6.17.0, mongodb@~6.17.0:
+  version "6.17.0"
+  resolved "http://r.npm.sankuai.com/mongodb/download/mongodb-6.17.0.tgz#b52da4e3cdf62299e55c51584cb5657283157594"
+  integrity sha1-tS2k4832IpnlXFFYTLVlcoMVdZQ=
+  dependencies:
+    "@mongodb-js/saslprep" "^1.1.9"
+    bson "^6.10.4"
+    mongodb-connection-string-url "^3.0.0"
+
+mongoose@^8.16.0:
+  version "8.16.0"
+  resolved "http://r.npm.sankuai.com/mongoose/download/mongoose-8.16.0.tgz#aef2f66def90abff8f8d3a0f9f91e52c1d480d03"
+  integrity sha1-rvL2be+Qq/+PjToPn5HlLB1IDQM=
+  dependencies:
+    bson "^6.10.4"
+    kareem "2.6.3"
+    mongodb "~6.17.0"
+    mpath "0.9.0"
+    mquery "5.0.0"
+    ms "2.1.3"
+    sift "17.1.3"
+
+mpath@0.9.0:
+  version "0.9.0"
+  resolved "http://r.npm.sankuai.com/mpath/download/mpath-0.9.0.tgz#0c122fe107846e31fc58c75b09c35514b3871904"
+  integrity sha1-DBIv4QeEbjH8WMdbCcNVFLOHGQQ=
+
+mquery@5.0.0:
+  version "5.0.0"
+  resolved "http://r.npm.sankuai.com/mquery/download/mquery-5.0.0.tgz#a95be5dfc610b23862df34a47d3e5d60e110695d"
+  integrity sha1-qVvl38YQsjhi3zSkfT5dYOEQaV0=
+  dependencies:
+    debug "4.x"
+
+ms@2.1.3, ms@^2.1.3:
+  version "2.1.3"
+  resolved "http://r.npm.sankuai.com/ms/download/ms-2.1.3.tgz#574c8138ce1d2b5861f0b44579dbadd60c6615b2"
+  integrity sha1-V0yBOM4dK1hh8LRFedut1gxmFbI=
 
 nanoid@^3.3.11, nanoid@^3.3.6:
   version "3.3.11"
@@ -1728,6 +1958,11 @@ prop-types@^15.6.2, prop-types@^15.8.1:
     object-assign "^4.1.1"
     react-is "^16.13.1"
 
+punycode@^2.3.1:
+  version "2.3.1"
+  resolved "http://r.npm.sankuai.com/punycode/download/punycode-2.3.1.tgz#027422e2faec0b25e1549c3e1bd8309b9133b6e5"
+  integrity sha1-AnQi4vrsCyXhVJw+G9gwm5EztuU=
+
 react-day-picker@9.8.0:
   version "9.8.0"
   resolved "http://r.npm.sankuai.com/react-day-picker/download/react-day-picker-9.8.0.tgz#b16367fb26f3a967154e0e0f141297bd1f0a6e6b"
@@ -1737,7 +1972,7 @@ react-day-picker@9.8.0:
     date-fns "4.1.0"
     date-fns-jalali "4.1.0-0"
 
-"react-dom@^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", react-dom@^19:
+react-dom@^19:
   version "19.1.1"
   resolved "http://r.npm.sankuai.com/react-dom/download/react-dom-19.1.1.tgz#2daa9ff7f3ae384aeb30e76d5ee38c046dc89893"
   integrity sha1-Laqf9/OuOErrMOdtXuOMBG3ImJM=
@@ -1754,18 +1989,10 @@ react-is@^16.13.1:
   resolved "http://r.npm.sankuai.com/react-is/download/react-is-16.13.1.tgz#789729a4dc36de2999dc156dd6c1d9c18cea56a4"
   integrity sha1-eJcppNw23imZ3BVt1sHZwYzqVqQ=
 
-"react-is@^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0":
-  version "19.1.1"
-  resolved "http://r.npm.sankuai.com/react-is/download/react-is-19.1.1.tgz#038ebe313cf18e1fd1235d51c87360eb87f7c36a"
-  integrity sha1-A46+MTzxjh/RI11RyHNg64f3w2o=
-
-"react-redux@8.x.x || 9.x.x":
-  version "9.2.0"
-  resolved "http://r.npm.sankuai.com/react-redux/download/react-redux-9.2.0.tgz#96c3ab23fb9a3af2cb4654be4b51c989e32366f5"
-  integrity sha1-lsOrI/uaOvLLRlS+S1HJieMjZvU=
-  dependencies:
-    "@types/use-sync-external-store" "^0.0.6"
-    use-sync-external-store "^1.4.0"
+react-is@^18.3.1:
+  version "18.3.1"
+  resolved "http://r.npm.sankuai.com/react-is/download/react-is-18.3.1.tgz#e83557dc12eae63a99e003a46388b1dcbb44db7e"
+  integrity sha1-6DVX3BLq5jqZ4AOkY4ix3LtE234=
 
 react-remove-scroll-bar@^2.3.7:
   version "2.3.8"
@@ -1791,7 +2018,7 @@ react-resizable-panels@^2.1.7:
   resolved "http://r.npm.sankuai.com/react-resizable-panels/download/react-resizable-panels-2.1.9.tgz#874847710f4f122df749b5f08ebe9c72a1e338ca"
   integrity sha1-h0hHcQ9PEi33SbXwjr6ccqHjOMo=
 
-react-smooth@^4.0.1:
+react-smooth@^4.0.4:
   version "4.0.4"
   resolved "http://r.npm.sankuai.com/react-smooth/download/react-smooth-4.0.4.tgz#a5875f8bb61963ca61b819cedc569dc2453894b4"
   integrity sha1-pYdfi7YZY8phuBnO3FadwkU4lLQ=
@@ -1818,46 +2045,36 @@ react-transition-group@^4.4.5:
     loose-envify "^1.4.0"
     prop-types "^15.6.2"
 
-"react@^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", react@^19:
+react@^19:
   version "19.1.1"
   resolved "http://r.npm.sankuai.com/react/download/react-19.1.1.tgz#06d9149ec5e083a67f9a1e39ce97b06a03b644af"
   integrity sha1-BtkUnsXgg6Z/mh45zpewagO2RK8=
 
-recharts@2.15.4:
-  version "3.0.0-beta.1"
-  resolved "http://r.npm.sankuai.com/recharts/download/recharts-3.0.0-beta.1.tgz#4d9b93ce4d43c1e08a58c5c1d79648a4728301d6"
-  integrity sha1-TZuTzk1DweCKWMXB15ZIpHKDAdY=
+recharts-scale@^0.4.4:
+  version "0.4.5"
+  resolved "http://r.npm.sankuai.com/recharts-scale/download/recharts-scale-0.4.5.tgz#0969271f14e732e642fcc5bd4ab270d6e87dd1d9"
+  integrity sha1-CWknHxTnMuZC/MW9SrJw1uh90dk=
   dependencies:
-    "@reduxjs/toolkit" "1.x.x || 2.x.x"
-    clsx "^2.1.1"
-    decimal.js-light "^2.5.1"
-    es-toolkit "^1.37.1"
-    eventemitter3 "^5.0.1"
-    immer "^10.1.1"
-    react "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
-    react-dom "^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
-    react-is "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
-    react-redux "8.x.x || 9.x.x"
-    react-smooth "^4.0.1"
-    reselect "5.1.1"
-    tiny-invariant "^1.3.3"
-    use-sync-external-store "^1.2.2"
-    victory-vendor "^37.0.2"
+    decimal.js-light "^2.4.1"
 
-redux-thunk@^3.1.0:
-  version "3.1.0"
-  resolved "http://r.npm.sankuai.com/redux-thunk/download/redux-thunk-3.1.0.tgz#94aa6e04977c30e14e892eae84978c1af6058ff3"
-  integrity sha1-lKpuBJd8MOFOiS6uhJeMGvYFj/M=
+recharts@2.15.4:
+  version "2.15.4"
+  resolved "http://r.npm.sankuai.com/recharts/download/recharts-2.15.4.tgz#0ed3e66c0843bcf2d9f9a172caf97b1d05127a5f"
+  integrity sha1-DtPmbAhDvPLZ+aFyyvl7HQUSel8=
+  dependencies:
+    clsx "^2.0.0"
+    eventemitter3 "^4.0.1"
+    lodash "^4.17.21"
+    react-is "^18.3.1"
+    react-smooth "^4.0.4"
+    recharts-scale "^0.4.4"
+    tiny-invariant "^1.3.1"
+    victory-vendor "^36.6.8"
 
-redux@^5.0.1:
-  version "5.0.1"
-  resolved "http://r.npm.sankuai.com/redux/download/redux-5.0.1.tgz#97fa26881ce5746500125585d5642c77b6e9447b"
-  integrity sha1-l/omiBzldGUAElWF1WQsd7bpRHs=
-
-reselect@5.1.1, reselect@^5.1.0:
-  version "5.1.1"
-  resolved "http://r.npm.sankuai.com/reselect/download/reselect-5.1.1.tgz#c766b1eb5d558291e5e550298adb0becc24bb72e"
-  integrity sha1-x2ax611VgpHl5VApitsL7MJLty4=
+resolve-pkg-maps@^1.0.0:
+  version "1.0.0"
+  resolved "http://r.npm.sankuai.com/resolve-pkg-maps/download/resolve-pkg-maps-1.0.0.tgz#616b3dc2c57056b5588c31cdf4b3d64db133720f"
+  integrity sha1-YWs9wsVwVrVYjDHN9LPWTbEzcg8=
 
 scheduler@^0.26.0:
   version "0.26.0"
@@ -1898,6 +2115,11 @@ sharp@^0.33.5:
     "@img/sharp-win32-ia32" "0.33.5"
     "@img/sharp-win32-x64" "0.33.5"
 
+sift@17.1.3:
+  version "17.1.3"
+  resolved "http://r.npm.sankuai.com/sift/download/sift-17.1.3.tgz#9d2000d4d41586880b0079b5183d839c7a142bf7"
+  integrity sha1-nSAA1NQVhogLAHm1GD2DnHoUK/c=
+
 simple-swizzle@^0.2.2:
   version "0.2.2"
   resolved "http://r.npm.sankuai.com/simple-swizzle/download/simple-swizzle-0.2.2.tgz#a4da6b635ffcccca33f70d17cb92592de95e557a"
@@ -1914,6 +2136,13 @@ source-map-js@^1.0.2, source-map-js@^1.2.1:
   version "1.2.1"
   resolved "http://r.npm.sankuai.com/source-map-js/download/source-map-js-1.2.1.tgz#1ce5650fddd87abc099eda37dcff024c2667ae46"
   integrity sha1-HOVlD93YerwJnto33P8CTCZnrkY=
+
+sparse-bitfield@^3.0.3:
+  version "3.0.3"
+  resolved "http://r.npm.sankuai.com/sparse-bitfield/download/sparse-bitfield-3.0.3.tgz#ff4ae6e68656056ba4b3e792ab3334d38273ca11"
+  integrity sha1-/0rm5oZWBWuks+eSqzM004JzyhE=
+  dependencies:
+    memory-pager "^1.0.2"
 
 streamsearch@^1.1.0:
   version "1.1.0"
@@ -1959,15 +2188,32 @@ tar@^7.4.3:
     mkdirp "^3.0.1"
     yallist "^5.0.0"
 
-tiny-invariant@^1.3.3:
+tiny-invariant@^1.3.1:
   version "1.3.3"
   resolved "http://r.npm.sankuai.com/tiny-invariant/download/tiny-invariant-1.3.3.tgz#46680b7a873a0d5d10005995eb90a70d74d60127"
   integrity sha1-RmgLeoc6DV0QAFmV65CnDXTWASc=
+
+tr46@^5.1.0:
+  version "5.1.1"
+  resolved "http://r.npm.sankuai.com/tr46/download/tr46-5.1.1.tgz#96ae867cddb8fdb64a49cc3059a8d428bcf238ca"
+  integrity sha1-lq6GfN24/bZKScwwWajUKLzyOMo=
+  dependencies:
+    punycode "^2.3.1"
 
 tslib@^2.0.0, tslib@^2.1.0, tslib@^2.4.0, tslib@^2.8.0:
   version "2.8.1"
   resolved "http://r.npm.sankuai.com/tslib/download/tslib-2.8.1.tgz#612efe4ed235d567e8aba5f2a5fab70280ade83f"
   integrity sha1-YS7+TtI11Wfoq6Xypfq3AoCt6D8=
+
+tsx@^4.20.4:
+  version "4.20.4"
+  resolved "http://r.npm.sankuai.com/tsx/download/tsx-4.20.4.tgz#3fcf255dbc8826bdde2820f1cff47e31075c1d30"
+  integrity sha1-P88lXbyIJr3eKCDxz/R+MQdcHTA=
+  dependencies:
+    esbuild "~0.25.0"
+    get-tsconfig "^4.7.5"
+  optionalDependencies:
+    fsevents "~2.3.3"
 
 tw-animate-css@1.3.3:
   version "1.3.3"
@@ -2007,7 +2253,7 @@ use-sidecar@^1.1.3:
     detect-node-es "^1.1.0"
     tslib "^2.0.0"
 
-use-sync-external-store@^1.2.2, use-sync-external-store@^1.4.0:
+use-sync-external-store@^1.2.2:
   version "1.5.0"
   resolved "http://r.npm.sankuai.com/use-sync-external-store/download/use-sync-external-store-1.5.0.tgz#55122e2a3edd2a6c106174c27485e0fd59bcfca0"
   integrity sha1-VRIuKj7dKmwQYXTCdIXg/Vm8/KA=
@@ -2019,10 +2265,10 @@ vaul@^0.9.9:
   dependencies:
     "@radix-ui/react-dialog" "^1.1.1"
 
-victory-vendor@^37.0.2:
-  version "37.3.6"
-  resolved "http://r.npm.sankuai.com/victory-vendor/download/victory-vendor-37.3.6.tgz#401ac4b029a0b3d33e0cba8e8a1d765c487254da"
-  integrity sha1-QBrEsCmgs9M+DLqOih12XEhyVNo=
+victory-vendor@^36.6.8:
+  version "36.9.2"
+  resolved "http://r.npm.sankuai.com/victory-vendor/download/victory-vendor-36.9.2.tgz#668b02a448fa4ea0f788dbf4228b7e64669ff801"
+  integrity sha1-ZosCpEj6TqD3iNv0Iot+ZGaf+AE=
   dependencies:
     "@types/d3-array" "^3.0.3"
     "@types/d3-ease" "^3.0.0"
@@ -2038,6 +2284,19 @@ victory-vendor@^37.0.2:
     d3-shape "^3.1.0"
     d3-time "^3.0.0"
     d3-timer "^3.0.1"
+
+webidl-conversions@^7.0.0:
+  version "7.0.0"
+  resolved "http://r.npm.sankuai.com/webidl-conversions/download/webidl-conversions-7.0.0.tgz#256b4e1882be7debbf01d05f0aa2039778ea080a"
+  integrity sha1-JWtOGIK+feu/AdBfCqIDl3jqCAo=
+
+"whatwg-url@^14.1.0 || ^13.0.0":
+  version "14.2.0"
+  resolved "http://r.npm.sankuai.com/whatwg-url/download/whatwg-url-14.2.0.tgz#4ee02d5d725155dae004f6ae95c73e7ef5d95663"
+  integrity sha1-TuAtXXJRVdrgBPaulcc+fvXZVmM=
+  dependencies:
+    tr46 "^5.1.0"
+    webidl-conversions "^7.0.0"
 
 yallist@^5.0.0:
   version "5.0.0"

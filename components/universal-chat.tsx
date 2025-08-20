@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from "react"
 import { ArrowLeft, Send, Plus, Smile, Flag, X } from "lucide-react"
 import Image from "next/image"
+import { openAICustom, createStreamingAIHandler } from "@/lib/utils"
+import { createMessageArray } from "@/lib/prompts"
 
 interface UniversalChatProps {
   onBack: () => void
@@ -69,7 +71,7 @@ export function UniversalChat({ onBack, onNavigate, chatType, targetUser, sleepM
     scrollToBottom()
   }, [messages])
 
-  const sendMessage = () => {
+  const sendMessage = async () => {
     if (!message.trim()) return
 
     const newMessage = {
@@ -82,18 +84,103 @@ export function UniversalChat({ onBack, onNavigate, chatType, targetUser, sleepM
     setMessages((prev) => [...prev, newMessage])
     setMessage("")
 
-    // 模拟回复
-    if (chatType === "sleep-master") {
-      setTimeout(() => {
-        const reply = {
-          id: Date.now() + 1,
-          type: "received",
-          content: "我理解您的困扰，让我们一起来解决这个问题。建议您先尝试深呼吸放松...",
-          time: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
-          avatar: sleepMaster?.avatar || "/user-avatar-1.png",
+    try {
+      // 根据聊天类型选择对应的prompt
+      let promptType: keyof typeof import("@/lib/prompts").AI_PROMPTS;
+      
+      switch (chatType) {
+        case "private":
+          promptType = "PRIVATE_CHAT";
+          break;
+        case "sleep-master":
+          promptType = "SLEEP_MASTER_SERVICE";
+          break;
+        case "tree-hole":
+          promptType = "TREE_HOLE_CHAT";
+          break;
+        case "star-chat":
+          promptType = "STAR_CHAT";
+          break;
+        default:
+          promptType = "SOCIAL_CHAT";
+      }
+
+      // 构建对话历史
+      const conversationHistory = messages
+        .filter(msg => msg.type === "sent" || msg.type === "received")
+        .map(msg => ({
+          role: msg.type === "sent" ? "user" as const : "assistant" as const,
+          content: msg.content
+        }));
+
+      // 创建消息数组
+      const messagesForAI = createMessageArray(promptType, message, conversationHistory);
+
+      // 创建流式处理工具
+      const streamingHandler = createStreamingAIHandler(
+        (content: string, isStreaming: boolean) => {
+          // 更新或创建AI消息
+          setMessages(prev => {
+            const newMessages = [...prev];
+            const lastMessage = newMessages[newMessages.length - 1];
+            
+            if (lastMessage && lastMessage.type === "received" && lastMessage.isStreaming) {
+              // 更新现有消息
+              lastMessage.content = content;
+            } else {
+              // 创建新的AI消息
+              const aiMessage = {
+                id: Date.now() + 1,
+                type: "received" as const,
+                content: content,
+                time: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+                avatar: chatType === "sleep-master" ? sleepMaster?.avatar : targetUser?.avatar || "/user-avatar-1.png",
+                isStreaming: true
+              };
+              newMessages.push(aiMessage);
+            }
+            
+            return newMessages;
+          });
+        },
+        (finalContent: string) => {
+          // 流式输出完成，移除流式标记
+          setMessages(prev => {
+            const newMessages = [...prev];
+            const lastMessage = newMessages[newMessages.length - 1];
+            if (lastMessage && lastMessage.isStreaming) {
+              lastMessage.content = finalContent;
+              delete lastMessage.isStreaming;
+            }
+            return newMessages;
+          });
         }
-        setMessages((prev) => [...prev, reply])
-      }, 1000)
+      );
+
+      // 调用AI接口
+      const response = await openAICustom(
+        "gpt-3.5-turbo",
+        messagesForAI,
+        {
+          stream: true,
+          onStreamChunk: streamingHandler.handleChunk
+        }
+      );
+
+      // 流式输出完成
+      streamingHandler.handleComplete();
+
+    } catch (error) {
+      console.error('AI调用失败:', error);
+      // 添加错误消息
+      const errorMessage = {
+        id: Date.now() + 1,
+        type: "received" as const,
+        content: "抱歉，AI服务暂时不可用，请稍后再试。",
+        time: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+        avatar: chatType === "sleep-master" ? sleepMaster?.avatar : targetUser?.avatar || "/user-avatar-1.png",
+      };
+      setMessages(prev => [...prev, errorMessage]);
     }
   }
 

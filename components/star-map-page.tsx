@@ -4,8 +4,20 @@ import type React from "react"
 import { X, MessageSquare } from "lucide-react" // Import the X component and MessageSquare component
 import { useState, useRef, useEffect } from "react"
 import { ArrowLeft, RotateCcw, MessageCircle } from "lucide-react"
-import { MOCK_STAR_USERS } from "@/lib/constants"
 import Image from "next/image"
+import { userAPI } from "@/lib/services/apiService"
+
+interface User {
+  _id: string;
+  username: string;
+  avatar: string;
+  isVIP: boolean;
+  badges: string[];
+  followers: string[];
+  following: string[];
+  createdAt: string;
+  updatedAt: string;
+}
 
 interface StarMapPageProps {
   onBack: () => void
@@ -22,45 +34,83 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
   const containerRef = useRef<HTMLDivElement>(null)
   const animationRef = useRef<number>()
 
-  const [selectedUser, setSelectedUser] = useState<any>(null)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
   const [showChatSessions, setShowChatSessions] = useState(false)
+  const [users, setUsers] = useState<User[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   // 背景星星的缓慢螺旋转动
   const [bgRotation, setBgRotation] = useState(0)
   const bgAnimationRef = useRef<number>()
 
+  // 获取用户数据
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setLoading(true)
+        const response = await userAPI.getUsers({ limit: 50 })
+        if (response.success) {
+          setUsers(response.data)
+        } else {
+          setError('获取用户数据失败')
+        }
+      } catch (err) {
+        setError('网络请求失败')
+        console.error('获取用户数据错误:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchUsers()
+  }, [])
+
   // 动态用户池 - 包含更多用户用于补充
   const [allUsers] = useState(() => {
+    if (users.length === 0) return []
+    
     // 扩展用户池，包含原有用户和额外用户
     const extraUsers = Array.from({ length: 30 }, (_, i) => ({
-      id: MOCK_STAR_USERS.length + i + 1,
-      name: `星友${i + 1}`,
+      _id: `extra-${i}`,
+      username: `星友${i + 1}`,
       avatar: `/user-avatar-${(i % 5) + 1}.png`,
+      isVIP: false,
+      badges: [],
+      followers: [],
+      following: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     }))
-    return [...MOCK_STAR_USERS, ...extraUsers]
+    return [...users, ...extraUsers]
   })
 
   // 当前可见的用户位置
-  const [visibleUsers, setVisibleUsers] = useState(() => {
-    return MOCK_STAR_USERS.slice(0, 15).map((user, index) => {
-      const seed = user.id * 12345
-      const random1 = (((Math.sin(seed) * 10000) % 1) + 1) / 2
-      const random2 = (((Math.sin(seed * 2.7) * 10000) % 1) + 1) / 2
+  const [visibleUsers, setVisibleUsers] = useState<User[]>([])
 
-      const minX = 5,
-        maxX = 95
-      const minY = 10,
-        maxY = 85
+  useEffect(() => {
+    if (users.length > 0) {
+      const initialUsers = users.slice(0, 15).map((user, index) => {
+        const seed = parseInt(user._id.slice(-8), 16) || user._id.charCodeAt(0) * 12345
+        const random1 = (((Math.sin(seed) * 10000) % 1) + 1) / 2
+        const random2 = (((Math.sin(seed * 2.7) * 10000) % 1) + 1) / 2
 
-      return {
-        ...user,
-        x: minX + random1 * (maxX - minX),
-        y: minY + random2 * (maxY - minY),
-        size: 0.8 + Math.abs(random1) * 0.4,
-      }
-    })
-  })
+        const minX = 5,
+          maxX = 95
+        const minY = 10,
+          maxY = 85
+
+        return {
+          ...user,
+          x: minX + random1 * (maxX - minX),
+          y: minY + random2 * (maxY - minY),
+          size: 0.8 + Math.abs(random1) * 0.4,
+        }
+      })
+      setVisibleUsers(initialUsers)
+    }
+  }, [users])
 
   useEffect(() => {
     // 背景星星的缓慢螺旋转动
@@ -79,12 +129,12 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
 
   // 检查用户是否在视野内
   const checkUsersInView = () => {
-    if (!containerRef.current) return
+    if (!containerRef.current || users.length === 0) return
 
     const container = containerRef.current
     const containerRect = container.getBoundingClientRect()
 
-    const usersInView = visibleUsers.filter((user) => {
+    const usersInView = visibleUsers.filter((user: any) => {
       const userX = (user.x / 100) * containerRect.width + offset.x
       const userY = (user.y / 100) * containerRect.height + offset.y
 
@@ -93,11 +143,11 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
 
     // 如果可见用户少于10个，补充新用户
     if (usersInView.length < 10) {
-      const availableUsers = allUsers.filter((user) => !visibleUsers.find((v) => v.id === user.id))
+      const availableUsers = allUsers.filter((user) => !visibleUsers.find((v: any) => v._id === user._id))
 
       if (availableUsers.length > 0) {
         const newUsers = availableUsers.slice(0, 5).map((user) => {
-          const seed = user.id * 12345
+          const seed = parseInt(user._id.slice(-8), 16) || user._id.charCodeAt(0) * 12345
           const random1 = (((Math.sin(seed) * 10000) % 1) + 1) / 2
           const random2 = (((Math.sin(seed * 2.7) * 10000) % 1) + 1) / 2
 
@@ -205,9 +255,9 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
     setAutoMove(true)
   }
 
-  const startChat = (user: any) => {
+  const startChat = (user: User) => {
     const chatSession = {
-      id: `star-${user.id}-${Date.now()}`,
+      id: `star-${user._id}-${Date.now()}`,
       user,
       startTime: Date.now(),
       type: "star-map",
@@ -217,7 +267,7 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
     onUpdateChatSessions?.(updatedSessions)
 
     onNavigate("chat", {
-      title: user.name,
+      title: user.username,
       subtitle: "星球聊天",
       avatar: user.avatar,
       chatType: "star-map",
@@ -228,6 +278,35 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
         { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: "刚刚" },
       ],
     })
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <p className="text-white">加载星图中...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">❌</div>
+          <h3 className="text-white text-lg font-medium mb-2">加载失败</h3>
+          <p className="text-slate-400 mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            重新加载
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -370,9 +449,9 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
             transition: isDragging ? "none" : "transform 0.1s ease-out",
           }}
         >
-          {visibleUsers.map((user) => (
+          {visibleUsers.map((user: any) => (
             <div
-              key={user.id}
+              key={user._id}
               className="absolute transform-gpu cursor-pointer transition-all duration-300"
               style={{
                 left: `${user.x}%`,
@@ -400,7 +479,7 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
                 <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-white/40 group-hover:border-white/80 group-hover:scale-110 transition-all duration-300 shadow-2xl bg-slate-800">
                   <Image
                     src={user.avatar || "/placeholder.svg?height=64&width=64&text=头像"}
-                    alt={user.name}
+                    alt={user.username}
                     width={64}
                     height={64}
                     className="w-full h-full object-cover"
@@ -415,7 +494,7 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
                 {/* 用户名标签 */}
                 <div className="absolute -bottom-12 left-1/2 transform -translate-x-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <div className="bg-black/80 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20">
-                    <span className="text-white text-xs font-medium">{user.name}</span>
+                    <span className="text-white text-xs font-medium">{user.username}</span>
                   </div>
                 </div>
 
@@ -443,6 +522,16 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
               </div>
             </div>
           ))}
+
+          {visibleUsers.length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="text-center">
+                <div className="text-6xl mb-4">🌟</div>
+                <p className="text-white text-lg">暂无用户在线</p>
+                <p className="text-slate-400">稍后再来看看吧</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -464,7 +553,7 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
                 <div className="w-20 h-20 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full p-1 mx-auto">
                   <Image
                     src={selectedUser.avatar || "/placeholder.svg?height=80&width=80&text=头像"}
-                    alt={selectedUser.name}
+                    alt={selectedUser.username}
                     width={76}
                     height={76}
                     className="rounded-full w-full h-full object-cover"
@@ -474,7 +563,7 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
                   <span className="text-white text-sm">✨</span>
                 </div>
               </div>
-              <h3 className="text-white text-xl font-bold mb-2">{selectedUser.name}</h3>
+              <h3 className="text-white text-xl font-bold mb-2">{selectedUser.username}</h3>
               <p className="text-slate-300 text-sm mb-2">🌟 星际旅行者</p>
               <p className="text-slate-400 text-xs mb-6">想要和这位星友开始24小时的星球聊天吗？</p>
 
@@ -525,7 +614,7 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
                   onClick={() => {
                     setShowChatSessions(false)
                     onNavigate("chat", {
-                      title: session.user.name,
+                      title: session.user.username || session.user.name,
                       subtitle: "星球聊天",
                       avatar: session.user.avatar,
                       chatType: "star-map",
@@ -541,13 +630,13 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
                 >
                   <Image
                     src={session.user.avatar || "/placeholder.svg?height=40&width=40&text=头像"}
-                    alt={session.user.name}
+                    alt={session.user.username || session.user.name}
                     width={40}
                     height={40}
                     className="rounded-full"
                   />
                   <div className="flex-1 text-left">
-                    <div className="text-white font-medium">{session.user.name}</div>
+                    <div className="text-white font-medium">{session.user.username || session.user.name}</div>
                     <div className="text-slate-400 text-sm">星球聊天进行中</div>
                   </div>
                   <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>

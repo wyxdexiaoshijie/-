@@ -1,7 +1,10 @@
 "use client"
 
-import { useState } from "react"
-import { ArrowLeft, Play } from "lucide-react"
+import { useState, useCallback } from "react"
+import { ArrowLeft, Play, Sparkles } from "lucide-react"
+import { submitVideoGeneration, waitForVideoGeneration } from "@/lib/services/videoService"
+import { ApiLimitNotice } from "./api-limit-notice"
+import { RateLimitWait } from "./rate-limit-wait"
 
 interface DreamChatHistoryPageProps {
   record: any
@@ -11,6 +14,11 @@ interface DreamChatHistoryPageProps {
 export function DreamChatHistoryPage({ record, onBack }: DreamChatHistoryPageProps) {
   const [showAnalysis, setShowAnalysis] = useState(false)
   const [showVideo, setShowVideo] = useState(false)
+  const [isGeneratingVideo, setIsGeneratingVideo] = useState(false)
+  const [videoGenerationStatus, setVideoGenerationStatus] = useState<'idle' | 'submitting' | 'processing' | 'completed' | 'failed' | 'rate_limited'>('idle')
+  const [dreamVideoUrl, setDreamVideoUrl] = useState("")
+  const [videoGenerationError, setVideoGenerationError] = useState("")
+  const [rateLimitedModel, setRateLimitedModel] = useState("")
 
   // 模拟聊天记录
   const chatMessages = [
@@ -37,6 +45,99 @@ export function DreamChatHistoryPage({ record, onBack }: DreamChatHistoryPagePro
 📝 **建议**
 建议你在日常生活中多寻求突破，勇于追求内心的自由。
   `
+
+  // 梦境视频生成函数
+  const generateDreamVideo = useCallback(async () => {
+    if (!confirm("梦境还原需要消费50星币，是否确认？")) {
+      return
+    }
+
+    // 自动显示视频区域
+    setShowVideo(true)
+    
+    setIsGeneratingVideo(true)
+    setVideoGenerationStatus('submitting')
+    setVideoGenerationError("")
+
+    try {
+      // 从聊天记录中提取用户梦境描述
+      const dreamContent = chatMessages
+        .filter((msg) => msg.sender === "user")
+        .map((msg) => msg.text)
+        .join(" ")
+
+ // 构建视频生成的提示词
+ const videoGenerationPrompt = dreamContent
+
+ // const videoGenerationPrompt = `基于以下梦境内容生成一个富有想象力的视频：
+
+ //   梦境内容：${dreamContent}
+
+ //   视频要求：
+ //   - 场景要体现梦境的奇幻和神秘感
+ //   - 色彩要丰富且富有层次
+ //   - 画面要流畅自然
+ //   - 时长约10-15秒
+ //   - 风格要唯美梦幻`
+
+
+      // 提交视频生成任务
+      setVideoGenerationStatus('processing')
+      
+      let submitResult;
+      try {
+        submitResult = await submitVideoGeneration({
+          prompt: videoGenerationPrompt,
+          model: 'veo-3.0-generate-preview'
+        })
+
+        if (!submitResult.success) {
+          if (submitResult.status === 'rate_limited') {
+            setVideoGenerationStatus('rate_limited')
+            setRateLimitedModel('veo-3.0-generate-preview')
+            return
+          }
+          throw new Error(submitResult.error || '视频生成任务提交失败')
+        }
+
+        if (!submitResult.taskId) {
+          throw new Error('无法获取任务ID')
+        }
+      } catch (error) {
+        // 特殊处理频率限制错误
+        if (error instanceof Error && error.message.includes('429')) {
+          setVideoGenerationStatus('rate_limited')
+          setRateLimitedModel('veo-3.0-generate-preview')
+          return
+        }
+        throw error
+      }
+
+      // 等待视频生成完成
+      const videoResult = await waitForVideoGeneration(submitResult.taskId, 'veo-3.0-generate-preview')
+
+      if (videoResult.success && videoResult.status === 'completed' && videoResult.videoUrl) {
+        // 设置视频URL
+        setDreamVideoUrl(videoResult.videoUrl)
+        setVideoGenerationStatus('completed')
+      } else {
+        throw new Error(videoResult.error || '视频生成失败')
+      }
+
+    } catch (error) {
+      console.error("梦境视频生成失败:", error)
+      setVideoGenerationStatus('failed')
+      
+      // 特殊处理频率限制错误
+      if (error instanceof Error && error.message.includes('429')) {
+        setVideoGenerationError('veo-3.0模型每分钟最多3次请求，请稍后再试')
+      } else {
+        setVideoGenerationError(error instanceof Error ? error.message : '未知错误')
+      }
+    } finally {
+      setIsGeneratingVideo(false)
+    }
+  }, [chatMessages])
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 to-purple-900">
@@ -82,19 +183,31 @@ export function DreamChatHistoryPage({ record, onBack }: DreamChatHistoryPagePro
           <div className="grid grid-cols-2 gap-4 mb-6">
             <button
               onClick={() => setShowAnalysis(!showAnalysis)}
-              className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 p-4 rounded-xl hover:from-purple-500/30 hover:to-pink-500/30 transition-colors"
+              disabled={isGeneratingVideo}
+              className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 p-4 rounded-xl hover:from-purple-500/30 hover:to-pink-500/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <div className="text-3xl mb-2">🔮</div>
               <div className="text-white font-medium">查看解析</div>
             </button>
 
             <button
-              onClick={() => setShowVideo(!showVideo)}
-              className="bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-500/30 p-4 rounded-xl hover:from-blue-500/30 hover:to-cyan-500/30 transition-colors"
+              onClick={generateDreamVideo}
+              disabled={isGeneratingVideo}
+              className="bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-500/30 p-4 rounded-xl hover:from-blue-500/30 hover:to-cyan-500/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <div className="text-3xl mb-2">🎬</div>
-              <div className="text-white font-medium">梦境还原</div>
+              <div className="text-3xl mb-2">
+                {isGeneratingVideo ? <Sparkles className="w-8 h-8 mx-auto animate-pulse" /> : "🎬"}
+              </div>
+              <div className="text-white font-medium">
+                {isGeneratingVideo ? "生成中..." : "梦境还原"}
+              </div>
+              <div className="text-xs opacity-70 mt-1">消费50星币</div>
             </button>
+          </div>
+          
+          {/* API限制提示 */}
+          <div className="mb-6">
+            <ApiLimitNotice type="video-generation" />
           </div>
 
           {/* 梦境解析 */}
@@ -108,23 +221,90 @@ export function DreamChatHistoryPage({ record, onBack }: DreamChatHistoryPagePro
           {/* 梦境还原视频 */}
           {showVideo && (
             <div className="bg-slate-800/30 rounded-2xl overflow-hidden">
-              <div className="relative">
-                <video
-                  src="https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4"
-                  controls
-                  className="w-full h-48 object-cover"
-                  poster="/placeholder.svg?height=192&width=300&text=梦境还原"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-center justify-center">
-                  <button className="p-4 bg-white/20 backdrop-blur-sm rounded-full">
-                    <Play className="w-8 h-8 text-white" />
-                  </button>
+              {videoGenerationStatus === 'completed' && dreamVideoUrl ? (
+                // 视频生成完成，显示视频播放器
+                <div className="w-full">
+                  <video
+                    className="w-full h-48 object-cover"
+                    controls
+                    autoPlay
+                    muted
+                    loop
+                    poster="/placeholder.jpg"
+                  >
+                    <source src={dreamVideoUrl} type="video/mp4" />
+                    <source src={dreamVideoUrl} type="video/webm" />
+                    您的浏览器不支持视频播放。
+                  </video>
+                  <div className="p-4 text-center">
+                    <span className="text-white font-medium">✨ 梦境还原视频已生成完成 ✨</span>
+                    <p className="text-slate-400 text-sm mt-1">基于你的梦境描述生成</p>
+                  </div>
                 </div>
-              </div>
-              <div className="p-4 text-center">
-                <span className="text-white font-medium">✨ 梦境还原视频 ✨</span>
-                <p className="text-slate-400 text-sm mt-1">基于你的梦境描述生成</p>
-              </div>
+              ) : videoGenerationStatus === 'processing' || videoGenerationStatus === 'submitting' ? (
+                // 视频生成中，显示进度指示器
+                <div className="w-full h-48 bg-gradient-to-br from-blue-900 to-cyan-900 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="text-6xl mb-4 animate-pulse">🎬</div>
+                    <h3 className="text-white text-xl mb-2">
+                      {videoGenerationStatus === 'submitting' ? '正在提交视频生成任务...' : '正在生成梦境视频...'}
+                    </h3>
+                    <p className="text-slate-300">
+                      {videoGenerationStatus === 'submitting' ? '请稍候，正在准备生成任务' : 'AI正在创作中，这可能需要几分钟时间'}
+                    </p>
+                    <div className="mt-4">
+                      <div className="w-16 h-1 bg-white/30 rounded-full mx-auto overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-blue-400 to-cyan-400 rounded-full animate-pulse"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : videoGenerationStatus === 'rate_limited' ? (
+                // 频率限制状态，显示等待提示
+                <div className="w-full h-48 bg-gradient-to-br from-red-900 to-orange-900 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="text-6xl mb-4">⏰</div>
+                    <h3 className="text-white text-xl mb-2">达到频率限制</h3>
+                    <p className="text-slate-300 mb-4">veo-3.0模型每分钟最多3次请求</p>
+                    <RateLimitWait 
+                      model={rateLimitedModel} 
+                      onRetry={() => {
+                        setVideoGenerationStatus('idle')
+                        setRateLimitedModel("")
+                        generateDreamVideo()
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : videoGenerationStatus === 'failed' ? (
+                // 视频生成失败
+                <div className="w-full h-48 bg-gradient-to-br from-red-900 to-pink-900 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="text-6xl mb-4">❌</div>
+                    <h3 className="text-white text-xl mb-2">视频生成失败</h3>
+                    <p className="text-slate-300">{videoGenerationError || '请稍后重试或联系客服'}</p>
+                    <button
+                      onClick={() => {
+                        setVideoGenerationStatus('idle')
+                        setDreamVideoUrl("")
+                        setVideoGenerationError("")
+                      }}
+                      className="mt-3 px-4 py-2 bg-red-500 hover:bg-red-600 rounded-lg text-white text-sm transition-colors"
+                    >
+                      重新生成
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                // 默认状态，显示提示信息
+                <div className="w-full h-48 bg-gradient-to-br from-blue-900 to-cyan-900 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="text-6xl mb-4">🎬</div>
+                    <h3 className="text-white text-xl mb-2">梦境还原</h3>
+                    <p className="text-slate-300">点击上方按钮开始生成视频</p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
