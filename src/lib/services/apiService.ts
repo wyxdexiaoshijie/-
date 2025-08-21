@@ -1,272 +1,275 @@
 // API服务统一管理
+import { ResourceApiService, ApiResponse, QueryParams } from './baseApiService';
 
-const API_BASE = '/api';
+// 定义数据类型
+export interface Dream {
+  _id: string;
+  id: number;
+  title: string;
+  description: string;
+  content: string;
+  images: string[];
+  tags: string[];
+  author: string;
+  authorId: {
+    _id: string;
+    username: string;
+    avatar: string;
+  };
+  interpretation: string;
+  isFollowing: boolean;
+  likes: number;
+  comments: number;
+  createdAt: string;
+  updatedAt: string;
+}
 
-// 通用请求函数
-async function apiRequest<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
-  const url = `${API_BASE}${endpoint}`;
+export interface User {
+  _id: string;
+  username: string;
+  email: string;
+  avatar: string;
+  bio: string;
+  followers: number;
+  following: number;
+  dreamCount: number;
+  isVip: boolean;
+  badges: string[];
+  createdAt: string;
+}
   
-  try {
-    const response = await fetch(url, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options,
-    });
+export interface Music {
+  _id: string;
+  title: string;
+  artist: string;
+  duration: string;
+  cover: string;
+  url: string;
+  category: string;
+  tags: string[];
+  plays: number;
+  likes: number;
+  createdAt: string;
+}
 
-    if (!response.ok) {
-      throw new Error(`API请求失败: ${response.status} ${response.statusText}`);
-    }
+export interface SleepMaster {
+  _id: string;
+  name: string;
+  avatar: string;
+  rating: number;
+  price: string;
+  specialty: string;
+  bio: string;
+  online: boolean;
+  totalSessions: number;
+  experience: string;
+  tags: string[];
+  createdAt: string;
+}
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('API请求错误:', error);
-    throw error;
+export interface Comment {
+  _id: string;
+  dreamId: string;
+  userId: string;
+  content: string;
+  likes: number;
+  replies: Array<{
+    userId: string;
+    content: string;
+    createdAt: string;
+  }>;
+  createdAt: string;
+}
+
+export interface TreeHoleMessage {
+  _id: string;
+  content: string;
+  userId: string;
+  anonymous: boolean;
+  likes: number;
+  replies: number;
+  tags: string[];
+  createdAt: string;
+}
+
+// 创建各种资源的API服务实例
+class DreamApiService extends ResourceApiService<Dream> {
+  constructor() {
+    super('dreams');
+  }
+
+  // 梦境特有的方法
+  async getDreams(params?: QueryParams & { tag?: string }): Promise<ApiResponse<{ dreams: Dream[] }>> {
+    const response = await this.getList(params);
+    return {
+      ...response,
+      data: { dreams: response.data || [] }
+    };
+  }
+
+  async likeDream(id: string): Promise<ApiResponse<void>> {
+    return this.post(`/dreams/${id}/like`);
+  }
+
+  async unlikeDream(id: string): Promise<ApiResponse<void>> {
+    return this.post(`/dreams/${id}/unlike`);
+  }
+
+  async followAuthor(authorId: string): Promise<ApiResponse<void>> {
+    return this.post(`/dreams/follow/${authorId}`);
+  }
+
+  async unfollowAuthor(authorId: string): Promise<ApiResponse<void>> {
+    return this.post(`/dreams/unfollow/${authorId}`);
+  }
+
+  async getDreamsByTag(tag: string, params?: QueryParams): Promise<ApiResponse<Dream[]>> {
+    return this.get(`/dreams/tag/${tag}`, params);
+  }
+
+  async getTrendingDreams(params?: QueryParams): Promise<ApiResponse<Dream[]>> {
+    return this.get('/dreams/trending', params);
   }
 }
 
-// 梦境相关API
-export const dreamAPI = {
-  // 获取梦境列表
-  getDreams: async (params?: {
-    page?: number;
-    limit?: number;
-    search?: string;
-    tag?: string;
-  }) => {
-    const searchParams = new URLSearchParams();
-    if (params?.page) searchParams.append('page', params.page.toString());
-    if (params?.limit) searchParams.append('limit', params.limit.toString());
-    if (params?.search) searchParams.append('search', params.search);
-    if (params?.tag) searchParams.append('tag', params.tag);
+class UserApiService extends ResourceApiService<User> {
+  constructor() {
+    super('users');
+  }
     
-    const queryString = searchParams.toString();
-    const endpoint = queryString ? `/dreams?${queryString}` : '/dreams';
+  async login(credentials: { username: string; password: string }): Promise<ApiResponse<{ user: User; token: string }>> {
+    return this.post('/users/login', credentials);
+  }
     
-    return apiRequest(endpoint);
-  },
+  async register(userData: Partial<User> & { password: string }): Promise<ApiResponse<{ user: User; token: string }>> {
+    return this.post('/users/register', userData);
+  }
 
-  // 获取单个梦境详情
-  getDream: async (id: string) => {
-    return apiRequest(`/dreams/${id}`);
-  },
+  async getCurrentUser(): Promise<ApiResponse<User>> {
+    return this.get('/users/me');
+  }
 
-  // 创建新梦境
-  createDream: async (dreamData: {
-    title: string;
-    images?: string[];
-    description: string;
-    content: string;
-    tags?: string[];
-    interpretation?: string;
-    author: string;
-    authorId: string;
-  }) => {
-    return apiRequest('/dreams', {
-      method: 'POST',
-      body: JSON.stringify(dreamData),
-    });
-  },
+  async updateProfile(data: Partial<User>): Promise<ApiResponse<User>> {
+    return this.patch('/users/me', data);
+  }
 
-  // 更新梦境
-  updateDream: async (id: string, updateData: Partial<{
-    title: string;
-    description: string;
-    content: string;
-    tags: string[];
-    interpretation: string;
-  }>) => {
-    return apiRequest(`/dreams/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(updateData),
-    });
-  },
+  async followUser(userId: string): Promise<ApiResponse<void>> {
+    return this.post(`/users/${userId}/follow`);
+  }
 
-  // 删除梦境
-  deleteDream: async (id: string) => {
-    return apiRequest(`/dreams/${id}`, {
-      method: 'DELETE',
-    });
-  },
+  async unfollowUser(userId: string): Promise<ApiResponse<void>> {
+    return this.post(`/users/${userId}/unfollow`);
+  }
 
-  // 点赞/取消点赞梦境
-  likeDream: async (id: string, action: 'like' | 'unlike') => {
-    return apiRequest(`/dreams/${id}/like`, {
-      method: 'POST',
-      body: JSON.stringify({ action }),
-    });
-  },
-};
+  async getUserFollowers(userId: string, params?: QueryParams): Promise<ApiResponse<User[]>> {
+    return this.get(`/users/${userId}/followers`, params);
+  }
 
-// 评论相关API
-export const commentAPI = {
-  // 获取评论列表
-  getComments: async (params: {
-    dreamId: string;
-    page?: number;
-    limit?: number;
-  }) => {
-    const searchParams = new URLSearchParams();
-    searchParams.append('dreamId', params.dreamId);
-    if (params.page) searchParams.append('page', params.page.toString());
-    if (params.limit) searchParams.append('limit', params.limit.toString());
+  async getUserFollowing(userId: string, params?: QueryParams): Promise<ApiResponse<User[]>> {
+    return this.get(`/users/${userId}/following`, params);
+  }
+}
     
-    return apiRequest(`/comments?${searchParams.toString()}`);
-  },
+class MusicApiService extends ResourceApiService<Music> {
+  constructor() {
+    super('music');
+  }
 
-  // 创建新评论
-  createComment: async (commentData: {
-    content: string;
-    user: string;
-    userId: string;
-    avatar: string;
-    dreamId: string;
-  }) => {
-    return apiRequest('/comments', {
-      method: 'POST',
-      body: JSON.stringify(commentData),
-    });
-  },
-};
+  async getMusicByCategory(category: string, params?: QueryParams): Promise<ApiResponse<Music[]>> {
+    return this.get(`/music/category/${category}`, params);
+  }
 
-// 用户相关API
-export const userAPI = {
-  // 获取用户列表
-  getUsers: async (params?: {
-    page?: number;
-    limit?: number;
-    search?: string;
-  }) => {
-    const searchParams = new URLSearchParams();
-    if (params?.page) searchParams.append('page', params.page.toString());
-    if (params?.limit) searchParams.append('limit', params.limit.toString());
-    if (params?.search) searchParams.append('search', params.search);
+  async playMusic(id: string): Promise<ApiResponse<void>> {
+    return this.post(`/music/${id}/play`);
+  }
     
-    const queryString = searchParams.toString();
-    const endpoint = queryString ? `/users?${queryString}` : '/users';
+  async likeMusic(id: string): Promise<ApiResponse<void>> {
+    return this.post(`/music/${id}/like`);
+  }
     
-    return apiRequest(endpoint);
-  },
+  async unlikeMusic(id: string): Promise<ApiResponse<void>> {
+    return this.post(`/music/${id}/unlike`);
+  }
 
-  // 创建新用户
-  createUser: async (userData: {
-    username: string;
-    email: string;
-    avatar?: string;
-  }) => {
-    return apiRequest('/users', {
-      method: 'POST',
-      body: JSON.stringify(userData),
-    });
-  },
-};
+  async getFavoriteMusic(params?: QueryParams): Promise<ApiResponse<Music[]>> {
+    return this.get('/music/favorites', params);
+  }
+}
 
-// 音乐相关API
-export const musicAPI = {
-  // 获取音乐列表
-  getMusic: async (params?: {
-    page?: number;
-    limit?: number;
-    category?: string;
-    search?: string;
-  }) => {
-    const searchParams = new URLSearchParams();
-    if (params?.page) searchParams.append('page', params.page.toString());
-    if (params?.limit) searchParams.append('limit', params.limit.toString());
-    if (params?.category) searchParams.append('category', params.category);
-    if (params?.search) searchParams.append('search', params.search);
+class SleepMasterApiService extends ResourceApiService<SleepMaster> {
+  constructor() {
+    super('sleep-masters');
+  }
     
-    const queryString = searchParams.toString();
-    const endpoint = queryString ? `/music?${queryString}` : '/music';
+  async getOnlineMasters(params?: QueryParams): Promise<ApiResponse<SleepMaster[]>> {
+    return this.get('/sleep-masters/online', params);
+  }
     
-    return apiRequest(endpoint);
-  },
+  async bookSession(masterId: string, sessionData: any): Promise<ApiResponse<any>> {
+    return this.post(`/sleep-masters/${masterId}/book`, sessionData);
+  }
 
-  // 创建新音乐
-  createMusic: async (musicData: {
-    title: string;
-    artist: string;
-    duration: string;
-    cover: string;
-    url: string;
-    category?: string;
-  }) => {
-    return apiRequest('/music', {
-      method: 'POST',
-      body: JSON.stringify(musicData),
-    });
-  },
-};
+  async rateMaster(masterId: string, rating: number, comment?: string): Promise<ApiResponse<void>> {
+    return this.post(`/sleep-masters/${masterId}/rate`, { rating, comment });
+  }
 
-// 助眠师相关API
-export const sleepMasterAPI = {
-  // 获取助眠师列表
-  getSleepMasters: async (params?: {
-    page?: number;
-    limit?: number;
-    online?: boolean;
-    specialty?: string;
-    search?: string;
-  }) => {
-    const searchParams = new URLSearchParams();
-    if (params?.page) searchParams.append('page', params.page.toString());
-    if (params?.limit) searchParams.append('limit', params.limit.toString());
-    if (params?.online !== undefined) searchParams.append('online', params.online.toString());
-    if (params?.specialty) searchParams.append('specialty', params.specialty);
-    if (params?.search) searchParams.append('search', params.search);
+  async getMasterReviews(masterId: string, params?: QueryParams): Promise<ApiResponse<any[]>> {
+    return this.get(`/sleep-masters/${masterId}/reviews`, params);
+  }
+}
     
-    const queryString = searchParams.toString();
-    const endpoint = queryString ? `/sleep-masters?${queryString}` : '/sleep-masters';
+class CommentApiService extends ResourceApiService<Comment> {
+  constructor() {
+    super('comments');
+  }
     
-    return apiRequest(endpoint);
-  },
+  async getCommentsByDream(dreamId: string, params?: QueryParams): Promise<ApiResponse<Comment[]>> {
+    return this.get(`/comments/dream/${dreamId}`, params);
+  }
 
-  // 创建新助眠师
-  createSleepMaster: async (masterData: {
-    name: string;
-    avatar: string;
-    rating?: number;
-    price: string;
-    specialty: string;
-    description?: string;
-    experience?: number;
-    languages?: string[];
-    availableTime?: string[];
-  }) => {
-    return apiRequest('/sleep-masters', {
-      method: 'POST',
-      body: JSON.stringify(masterData),
-    });
-  },
-};
+  async likeComment(id: string): Promise<ApiResponse<void>> {
+    return this.post(`/comments/${id}/like`);
+  }
 
-// 徽章相关API（从数据库获取）
-export const badgeAPI = {
-  // 获取徽章列表
-  getBadges: async () => {
-    // 徽章数据暂时从本地获取，后续可以创建API
-    return [
-      { id: 1, name: "梦境探索者", icon: "🔍", description: "解析了10个梦境", unlocked: true },
-      { id: 2, name: "星空漫步者", icon: "⭐", description: "在星图中聊天100次", unlocked: true },
-      { id: 3, name: "树洞倾听者", icon: "💝", description: "在树洞中分享50条秘密", unlocked: true },
-      { id: 4, name: "音乐爱好者", icon: "🎵", description: "收听音乐累计10小时", unlocked: false },
-      { id: 5, name: "社交达人", icon: "👥", description: "邀请10位好友加入", unlocked: false },
-      { id: 6, name: "VIP会员", icon: "👑", description: "成为VIP会员", unlocked: true },
-    ];
-  },
-};
+  async replyToComment(id: string, content: string): Promise<ApiResponse<Comment>> {
+    return this.post(`/comments/${id}/reply`, { content });
+  }
+}
 
-// 导出所有API
-export default {
-  dream: dreamAPI,
-  comment: commentAPI,
-  user: userAPI,
-  music: musicAPI,
-  sleepMaster: sleepMasterAPI,
-  badge: badgeAPI,
-};
+class TreeHoleApiService extends ResourceApiService<TreeHoleMessage> {
+  constructor() {
+    super('tree-hole');
+  }
+
+  async getMessages(params?: QueryParams): Promise<ApiResponse<{ messages: TreeHoleMessage[] }>> {
+    const response = await this.getList(params);
+    return {
+      ...response,
+      data: { messages: response.data || [] }
+    };
+  }
+
+  async postMessage(content: string, anonymous: boolean = true, tags?: string[]): Promise<ApiResponse<TreeHoleMessage>> {
+    return this.create({ content, anonymous, tags });
+  }
+
+  async likeMessage(id: string): Promise<ApiResponse<void>> {
+    return this.post(`/tree-hole/${id}/like`);
+  }
+
+  async replyToMessage(id: string, content: string): Promise<ApiResponse<void>> {
+    return this.post(`/tree-hole/${id}/reply`, { content });
+  }
+}
+
+// 导出API服务实例
+export const dreamAPI = new DreamApiService();
+export const userAPI = new UserApiService();
+export const musicAPI = new MusicApiService();
+export const sleepMasterAPI = new SleepMasterApiService();
+export const commentAPI = new CommentApiService();
+export const treeHoleAPI = new TreeHoleApiService();
+
+// 导出类型和基类供其他地方使用
+export { ResourceApiService };
+export type { ApiResponse, QueryParams };

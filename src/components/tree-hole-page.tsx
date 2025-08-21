@@ -3,7 +3,18 @@
 import type React from "react"
 import { useRef, useState, useEffect } from "react"
 import { ArrowLeft, Send, Heart, Star } from "lucide-react"
-import { MOCK_TREE_HOLE_MESSAGES } from "@/lib/constants"
+import { treeHoleAPI } from "@/lib/services/apiService"
+
+interface TreeHoleMessage {
+  _id: string;
+  content: string;
+  userId: string;
+  anonymous: boolean;
+  likes: number;
+  replies: number;
+  tags: string[];
+  createdAt: string;
+}
 
 interface TreeHolePageProps {
   onBack: () => void
@@ -17,7 +28,32 @@ export function TreeHolePage({ onBack, onNavigate }: TreeHolePageProps) {
   const [animationType, setAnimationType] = useState<"send" | "receive" | null>(null)
   const [initialTouchY, setInitialTouchY] = useState<number | null>(null)
   const [refreshTriggered, setRefreshTriggered] = useState(false)
+  const [messages, setMessages] = useState<TreeHoleMessage[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  // 获取树洞消息
+  useEffect(() => {
+    const fetchMessages = async () => {
+      try {
+        setLoading(true)
+        const response = await treeHoleAPI.getMessages({ limit: 50 })
+        if (response.success) {
+          setMessages(response.data?.messages || [])
+        } else {
+          setError('获取消息失败')
+        }
+      } catch (err) {
+        setError('网络请求失败')
+        console.error('获取树洞消息错误:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchMessages()
+  }, [])
 
   const handleSendSecret = () => {
     if (!secretText.trim()) return
@@ -119,44 +155,88 @@ export function TreeHolePage({ onBack, onNavigate }: TreeHolePageProps) {
             <span>下拉获取新的心语</span>
             <Star className="w-4 h-4" />
           </div>
-          <div
-            className="min-h-[200px] overflow-y-auto max-h-[60vh]"
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          >
-            {MOCK_TREE_HOLE_MESSAGES.map((message, index) => (
-              <div
-                key={message.id}
-                onClick={() =>
-                  onNavigate("chat", {
-                    title: "匿名朋友",
-                    subtitle: "树洞聊天",
-                    chatType: "tree-hole",
-                    initialMessages: [{ id: 1, text: message.content, sender: "other", time: message.time }],
-                  })
-                }
-                className="flex items-center space-x-3 p-4 bg-gradient-to-r from-slate-800/30 to-indigo-800/20 backdrop-blur-sm rounded-2xl mb-3 hover:from-slate-700/40 hover:to-indigo-700/30 transition-all duration-300 cursor-pointer border border-slate-600/30 hover:border-slate-500/50"
-                style={{ animationDelay: `${index * 0.1}s` }}
+
+          {loading && (
+            <div className="text-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400 mx-auto mb-4"></div>
+              <p className="text-blue-300">加载心语中...</p>
+            </div>
+          )}
+
+          {error && (
+            <div className="text-center py-8">
+              <div className="text-4xl mb-4">💔</div>
+              <p className="text-red-400 mb-4">{error}</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
               >
-                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center relative">
-                  <span className="text-white text-lg">💝</span>
-                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-blue-400 rounded-full flex items-center justify-center">
-                    <span className="text-xs">✨</span>
+                重新加载
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && (
+            <div
+              className="min-h-[200px] overflow-y-auto max-h-[60vh]"
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+            >
+              {messages.map((message, index) => (
+                <div
+                  key={message._id}
+                  onClick={() =>
+                    onNavigate("chat", {
+                      title: "匿名朋友",
+                      subtitle: "树洞聊天",
+                      chatType: "tree-hole",
+                      initialMessages: [{
+                        id: 1,
+                        text: message.content,
+                        sender: "other",
+                        time: new Date(message.createdAt).toLocaleString()
+                      }],
+                    })
+                  }
+                  className="flex items-center space-x-3 p-4 bg-gradient-to-r from-slate-800/30 to-indigo-800/20 backdrop-blur-sm rounded-2xl mb-3 hover:from-slate-700/40 hover:to-indigo-700/30 transition-all duration-300 cursor-pointer border border-slate-600/30 hover:border-slate-500/50"
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center relative">
+                    <span className="text-white text-lg">💝</span>
+                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-blue-400 rounded-full flex items-center justify-center">
+                      <span className="text-xs">✨</span>
+                    </div>
                   </div>
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <span className="text-white font-medium">神秘朋友</span>
-                    <span className="text-blue-400">💙</span>
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-2 mb-1">
+                      <span className="text-white font-medium">
+                        {message.anonymous ? '神秘朋友' : '匿名用户'}
+                      </span>
+                      <span className="text-blue-400">💙</span>
+                      {message.likes > 0 && (
+                        <span className="text-xs text-blue-300">❤️ {message.likes}</span>
+                      )}
+                    </div>
+                    <p className="text-slate-200 text-sm line-clamp-2">{message.content}</p>
                   </div>
-                  <p className="text-slate-200 text-sm line-clamp-2">{message.content}</p>
+                  <span className="text-slate-300 text-xs">
+                    {new Date(message.createdAt).toLocaleDateString()}
+                  </span>
                 </div>
-                <span className="text-slate-300 text-xs">{message.time}</span>
-              </div>
-            ))}
-            <div ref={messagesEndRef} />
-          </div>
+              ))}
+
+              {messages.length === 0 && !loading && (
+                <div className="text-center py-12">
+                  <div className="text-6xl mb-4">💌</div>
+                  <h3 className="text-white text-lg font-medium mb-2">暂无心语</h3>
+                  <p className="text-slate-400">成为第一个分享心语的人吧</p>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+          )}
         </div>
       </div>
     )

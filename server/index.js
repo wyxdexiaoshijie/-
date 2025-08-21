@@ -2,122 +2,381 @@ import express from 'express'
 import cors from 'cors'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import mongoose from 'mongoose'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const app = express()
 const PORT = process.env.PORT || 3001
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/starry-dream-app'
+
+// 数据模型
+const dreamSchema = new mongoose.Schema({
+  title: String,
+  description: String,
+  content: String,
+  images: [String],
+  tags: [String],
+  author: String,
+  authorId: {
+    _id: String,
+    username: String,
+    avatar: String
+  },
+  interpretation: String,
+  isFollowing: Boolean,
+  likes: Number,
+  comments: Number,
+  createdAt: Date,
+  updatedAt: Date
+})
+
+const userSchema = new mongoose.Schema({
+  username: String,
+  email: String,
+  avatar: String,
+  bio: String,
+  followers: Number,
+  following: Number,
+  dreamCount: Number,
+  isVip: Boolean,
+  badges: [String],
+  createdAt: Date
+})
+
+const musicSchema = new mongoose.Schema({
+  title: String,
+  artist: String,
+  duration: String,
+  cover: String,
+  url: String,
+  category: String,
+  tags: [String],
+  plays: Number,
+  likes: Number,
+  createdAt: Date
+})
+
+const sleepMasterSchema = new mongoose.Schema({
+  name: String,
+  avatar: String,
+  rating: Number,
+  price: String,
+  specialty: String,
+  bio: String,
+  online: Boolean,
+  totalSessions: Number,
+  experience: String,
+  tags: [String],
+  createdAt: Date
+})
+
+const treeHoleSchema = new mongoose.Schema({
+  content: String,
+  userId: mongoose.Schema.Types.ObjectId,
+  anonymous: Boolean,
+  likes: Number,
+  replies: Number,
+  tags: [String],
+  createdAt: Date
+})
+
+const commentSchema = new mongoose.Schema({
+  dreamId: mongoose.Schema.Types.ObjectId,
+  userId: mongoose.Schema.Types.ObjectId,
+  content: String,
+  likes: Number,
+  replies: [{
+    userId: mongoose.Schema.Types.ObjectId,
+    content: String,
+    createdAt: Date
+  }],
+  createdAt: Date
+})
+
+// 创建模型
+const Dream = mongoose.model('Dream', dreamSchema)
+const User = mongoose.model('User', userSchema)
+const Music = mongoose.model('Music', musicSchema)
+const SleepMaster = mongoose.model('SleepMaster', sleepMasterSchema)
+const TreeHole = mongoose.model('TreeHole', treeHoleSchema)
+const Comment = mongoose.model('Comment', commentSchema)
+
+// 连接数据库
+mongoose.connect(MONGODB_URI)
+  .then(() => console.log('✅ MongoDB连接成功'))
+  .catch(err => console.error('❌ MongoDB连接失败:', err))
 
 // 中间件
 app.use(cors())
 app.use(express.json())
 app.use(express.static(path.join(__dirname, '../dist')))
 
+// 通用分页函数
+const paginate = (page = 1, limit = 20) => {
+  const skip = (page - 1) * limit
+  return { skip, limit: parseInt(limit) }
+}
+
 // API 路由
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API server is running' })
 })
 
-// 用户相关API
-app.get('/api/users', (req, res) => {
-  res.json({ users: [] })
+// 梦境相关API
+app.get('/api/dreams', async (req, res) => {
+  try {
+    const { page = 1, limit = 20, search, tag } = req.query
+    const { skip, limit: limitNum } = paginate(page, limit)
+
+    let query = {}
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+        { content: { $regex: search, $options: 'i' } }
+      ]
+    }
+    if (tag) {
+      query.tags = { $in: [tag] }
+    }
+
+    const dreams = await Dream.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+
+    const total = await Dream.countDocuments(query)
+
+    res.json({
+      success: true,
+      dreams,
+      pagination: {
+        page: parseInt(page),
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum)
+      }
+    })
+  } catch (error) {
+    console.error('获取梦境失败:', error)
+    res.status(500).json({ success: false, error: error.message })
+  }
 })
 
-// 梦境相关API
-app.get('/api/dreams', (req, res) => {
-  res.json({
-    success: true,
-    dreams: [
-      {
-        _id: "1",
-        id: 1,
-        title: "飞翔的梦",
-        description: "我梦见自己在天空中自由飞翔，感受着无拘无束的快乐...",
-        content: "我梦见自己在天空中自由飞翔，周围是蔚蓝的天空和洁白的云朵。我感受着风从身边掠过，心中充满了无比的自由和快乐。这种感觉是如此真实，仿佛我真的拥有了飞翔的能力。",
-        images: [
-          "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
-          "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=300&fit=crop"
-        ],
-        tags: ["飞行", "自由", "天空"],
-        author: "梦想家小李",
-        authorId: {
-          _id: "user1",
-          username: "梦想家小李",
-          avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face"
-        },
-        interpretation: "飞翔的梦境通常象征着对自由的渴望和摆脱束缚的愿望。",
-        isFollowing: false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        likes: 12,
-        comments: 3
-      },
-      {
-        _id: "2",
-        id: 2,
-        title: "神秘的森林",
-        description: "走进了一片充满魔法的森林，遇见了奇妙的生物...",
-        content: "我走进了一片神秘的森林，树木高耸入云，阳光透过树叶洒下斑驳的光影。在这里，我遇见了会说话的动物，看到了发光的花朵，整个森林都充满了魔法的气息。",
-        images: [
-          "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=300&fit=crop",
-          "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&h=300&fit=crop"
-        ],
-        tags: ["森林", "魔法", "神秘"],
-        author: "森林探险者",
-        authorId: {
-          _id: "user2",
-          username: "森林探险者",
-          avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face"
-        },
-        interpretation: "森林梦境代表着内心深处的探索和对未知世界的好奇。",
-        isFollowing: true,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        likes: 8,
-        comments: 1
-      },
-      {
-        _id: "3",
-        id: 3,
-        title: "海底世界",
-        description: "潜入深海，发现了一个美丽的海底城市...",
-        content: "我潜入了深蓝的海底，发现了一个美丽的海底城市。珊瑚礁五彩斑斓，鱼儿在其间穿梭，还有美人鱼在优雅地游泳。整个海底世界宁静而美丽。",
-        images: [
-          "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop",
-          "https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=400&h=300&fit=crop"
-        ],
-        tags: ["海洋", "探索", "美人鱼"],
-        author: "深海潜水员",
-        authorId: {
-          _id: "user3",
-          username: "深海潜水员",
-          avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face"
-        },
-        interpretation: "海底梦境象征着对内心深处情感的探索和潜意识的发现。",
-        isFollowing: false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        likes: 15,
-        comments: 5
+app.get('/api/dreams/:id', async (req, res) => {
+  try {
+    const dream = await Dream.findById(req.params.id)
+    if (!dream) {
+      return res.status(404).json({ success: false, error: '梦境不存在' })
+    }
+    res.json({ success: true, data: dream })
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message })
+  }
+})
+
+// 用户相关API
+app.get('/api/users', async (req, res) => {
+  try {
+    const { page = 1, limit = 20, search } = req.query
+    const { skip, limit: limitNum } = paginate(page, limit)
+
+    let query = {}
+    if (search) {
+      query.$or = [
+        { username: { $regex: search, $options: 'i' } },
+        { bio: { $regex: search, $options: 'i' } }
+      ]
+    }
+
+    const users = await User.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+
+    const total = await User.countDocuments(query)
+
+    res.json({
+      success: true,
+      data: users,
+      pagination: {
+        page: parseInt(page),
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum)
       }
-    ]
-  })
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message })
+  }
 })
 
 // 音乐相关API
-app.get('/api/music', (req, res) => {
-  res.json({ music: [] })
-})
+app.get('/api/music', async (req, res) => {
+  try {
+    const { page = 1, limit = 20, category, search } = req.query
+    const { skip, limit: limitNum } = paginate(page, limit)
 
-// 评论相关API
-app.get('/api/comments', (req, res) => {
-  res.json({ comments: [] })
+    let query = {}
+    if (category) {
+      query.category = category
+    }
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { artist: { $regex: search, $options: 'i' } }
+      ]
+    }
+
+    const music = await Music.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+
+    const total = await Music.countDocuments(query)
+
+    res.json({
+      success: true,
+      data: music,
+      pagination: {
+        page: parseInt(page),
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum)
+      }
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message })
+  }
 })
 
 // 睡眠大师相关API
-app.get('/api/sleep-masters', (req, res) => {
-  res.json({ masters: [] })
+app.get('/api/sleep-masters', async (req, res) => {
+  try {
+    const { page = 1, limit = 20, online, specialty } = req.query
+    const { skip, limit: limitNum } = paginate(page, limit)
+
+    let query = {}
+    if (online !== undefined) {
+      query.online = online === 'true'
+    }
+    if (specialty) {
+      query.specialty = specialty
+    }
+
+    const masters = await SleepMaster.find(query)
+      .sort({ rating: -1 })
+      .skip(skip)
+      .limit(limitNum)
+
+    const total = await SleepMaster.countDocuments(query)
+
+    res.json({
+      success: true,
+      data: masters,
+      pagination: {
+        page: parseInt(page),
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum)
+      }
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message })
+  }
+})
+
+// 树洞相关API
+app.get('/api/tree-hole', async (req, res) => {
+  try {
+    const { page = 1, limit = 20 } = req.query
+    const { skip, limit: limitNum } = paginate(page, limit)
+
+    const messages = await TreeHole.find()
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+      .populate('userId', 'username avatar')
+
+    const total = await TreeHole.countDocuments()
+
+    res.json({
+      success: true,
+      data: { messages },
+      pagination: {
+        page: parseInt(page),
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum)
+      }
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message })
+  }
+})
+
+// 评论相关API
+app.get('/api/comments', async (req, res) => {
+  try {
+    const { dreamId, page = 1, limit = 20 } = req.query
+    const { skip, limit: limitNum } = paginate(page, limit)
+
+    let query = {}
+    if (dreamId) {
+      query.dreamId = dreamId
+    }
+
+    const comments = await Comment.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+      .populate('userId', 'username avatar')
+
+    const total = await Comment.countDocuments(query)
+
+    res.json({
+      success: true,
+      data: comments,
+      pagination: {
+        page: parseInt(page),
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum)
+      }
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message })
+  }
+})
+
+// 统计API
+app.get('/api/stats', async (req, res) => {
+  try {
+    const [dreamCount, userCount, musicCount, masterCount, messageCount, commentCount] = await Promise.all([
+      Dream.countDocuments(),
+      User.countDocuments(),
+      Music.countDocuments(),
+      SleepMaster.countDocuments(),
+      TreeHole.countDocuments(),
+      Comment.countDocuments()
+    ])
+
+    res.json({
+      success: true,
+      data: {
+        dreams: dreamCount,
+        users: userCount,
+        music: musicCount,
+        masters: masterCount,
+        messages: messageCount,
+        comments: commentCount
+      }
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message })
+  }
 })
 
 // 处理所有其他路由，返回React应用
@@ -125,6 +384,7 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../dist/index.html'))
 })
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`)
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server is running on http://0.0.0.0:${PORT}`)
+  console.log(`🌐 Server accessible from network on port ${PORT}`)
 })

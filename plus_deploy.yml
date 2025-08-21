@@ -2,12 +2,6 @@ version: 1.0
 name: starry-dream-app
 build:
   command: npm run build
-  output: .next
-  node_version: 18
-  environment:
-    NODE_ENV: production
 deploy:
   type: static
-  framework: nextjs
-  static:
-    dist: .next
+  dist: dist

@@ -4,7 +4,7 @@
  * 数据库状态检查脚本
  */
 
-const { MongoClient } = require('mongodb');
+import { MongoClient } from 'mongodb';
 
 async function checkDatabaseStatus() {
   const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/starry-dream-app';
@@ -113,8 +113,6 @@ async function checkDatabaseStatus() {
 }
 
 // 如果直接运行此脚本，则执行
-if (require.main === module) {
-  checkDatabaseStatus();
-}
+checkDatabaseStatus();
 
-module.exports = { checkDatabaseStatus };
+export { checkDatabaseStatus };

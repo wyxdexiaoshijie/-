@@ -10,12 +10,17 @@
     "preview": "vite preview",
     "start": "node server/index.js",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "seed": "tsx lib/seed.ts",
+    "seed": "node scripts/seed-database.js",
     "init-db": "node scripts/init-db.js",
     "add-comments": "node scripts/add-comments.js",
     "check-db": "node scripts/check-db-status.js",
     "test:db": "node scripts/test-mongodb.js",
-    "test:db:compatible": "node scripts/test-mongodb-compatible.js"
+    "test:db:compatible": "node scripts/test-mongodb-compatible.js",
+    "deploy:internal": "node scripts/deploy-internal.js",
+    "deploy:docker": "docker-compose up -d",
+    "deploy:docker:build": "docker-compose up -d --build",
+    "deploy:stop": "docker-compose down",
+    "deploy:logs": "docker-compose logs -f"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

@@ -50,9 +50,9 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
     const fetchUsers = async () => {
       try {
         setLoading(true)
-        const response = await userAPI.getUsers({ limit: 50 })
+        const response = await userAPI.getList({ limit: 50 })
         if (response.success) {
-          setUsers(response.data)
+          setUsers(response.data || [])
         } else {
           setError('获取用户数据失败')
         }

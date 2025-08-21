@@ -68,16 +68,16 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
       try {
         setLoading(true)
         const [musicResponse, sleepMastersResponse] = await Promise.all([
-          musicAPI.getMusic({ limit: 20 }),
-          sleepMasterAPI.getSleepMasters({ limit: 20 })
+          musicAPI.getList({ limit: 20 }),
+          sleepMasterAPI.getList({ limit: 20 })
         ])
 
         if (musicResponse.success) {
-          setMusic(musicResponse.data)
+          setMusic(musicResponse.data || [])
         }
 
         if (sleepMastersResponse.success) {
-          setSleepMasters(sleepMastersResponse.data)
+          setSleepMasters(sleepMastersResponse.data || [])
         }
       } catch (err) {
         setError('获取数据失败')
