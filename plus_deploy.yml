@@ -1,6 +1,13 @@
+version: 1.0
+name: starry-dream-app
 build:
   command: npm run build
   output: .next
-repo:
-  type: git
-  url: /Users/wangyaxin/Desktop/project/test/starry-dream-app
+  node_version: 18
+  environment:
+    NODE_ENV: production
+deploy:
+  type: static
+  framework: nextjs
+  static:
+    dist: .next
