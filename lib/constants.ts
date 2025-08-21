@@ -359,3 +359,22 @@ export const VIP_BENEFITS = [
   { icon: "📊", title: "详细报告", description: "获得专业睡眠分析报告" },
   { icon: "🎁", title: "每月礼包", description: "每月获得星币和道具奖励" },
 ]
+
+export enum AI_MODEL {
+  GPT_35_TURBO = 'o3-mini-2025-01-31',
+  GPT_4_TURBO  = 'GPT-4.1',
+  SORA         = 'sora',
+  VEO_3_GEN    = 'veo-3.0-generate-preview',
+}
+
+// Sora模型配置
+export const SORA_CONFIG = {
+  width: 480,
+  height: 480,
+  n_seconds: 5,
+  model: AI_MODEL.SORA,
+  // 可以根据需要添加更多配置选项
+  max_prompt_length: 1000,
+  supported_aspect_ratios: ['1:1', '16:9', '9:16'],
+  supported_durations: [3, 5, 10, 15, 30]
+};

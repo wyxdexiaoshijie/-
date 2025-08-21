@@ -1,5 +1,7 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import {API_KEY,API_BASE_URL} from './services/videoService'
+import { SORA_CONFIG } from './constants'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -16,17 +18,35 @@ export const openAICustom = async(
 ) => {
   const { stream = true, onStreamChunk } = options;
   
+  // 根据模型类型构建不同的请求体
+  let requestBody;
+  
+  if (customModel === 'sora') {
+    // Sora模型需要特定的请求格式
+    requestBody = {
+      width: SORA_CONFIG.width,
+      height: SORA_CONFIG.height,
+      n_seconds: SORA_CONFIG.n_seconds,
+      model: customModel,
+      messages: messages,
+      stream: stream,
+    };
+  } else {
+    // 其他模型使用标准格式
+    requestBody = {
+      model: customModel,
+      messages: messages,
+      stream: stream,
+    };
+  }
+  
   const response = await fetch('https://aigc.sankuai.com/v1/openai/native/chat/completions', {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer 1954071572743766058`
+      "Authorization": `Bearer ${API_KEY}`
     },
-    body: JSON.stringify({
-      model: customModel,
-      messages: messages,
-      stream: stream,
-    }),
+    body: JSON.stringify(requestBody),
   });
 
   if (!response.ok) {

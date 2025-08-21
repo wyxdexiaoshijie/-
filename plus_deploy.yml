@@ -1,0 +1,6 @@
+build:
+  command: npm run build
+  output: .next
+repo:
+  type: git
+  url: /Users/wangyaxin/Desktop/project/test/starry-dream-app

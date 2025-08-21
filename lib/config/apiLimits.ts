@@ -18,6 +18,14 @@ export const API_LIMITS = {
       RETRY_ATTEMPTS: 3,
       BASE_DELAY: 3000,
     },
+    // Sora模型限制
+    'sora': {
+      MIN_INTERVAL: 30000, // 30秒间隔 (每分钟2次)
+      POLL_INTERVAL: 8000,  // 8秒轮询一次
+      MAX_WAIT_TIME: 600000, // 10分钟最大等待时间
+      RETRY_ATTEMPTS: 5,     // 更多重试次数
+      BASE_DELAY: 2000,
+    },
     // 默认配置
     DEFAULT: {
       MIN_INTERVAL: 60000, // 默认1分钟间隔

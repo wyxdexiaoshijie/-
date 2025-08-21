@@ -6,7 +6,7 @@ import { openAICustom, createStreamingAIHandler } from "@/lib/utils"
 import { createMessageArray } from "@/lib/prompts"
 import { submitVideoGeneration, waitForVideoGeneration } from "@/lib/services/videoService"
 import { ApiLimitNotice } from "./api-limit-notice"
-
+import { AI_MODEL } from "@/lib/constants"
 interface DreamAIPageProps {
   onNavigate: (page: string, data?: any) => void
   // 添加缓存相关的props
@@ -159,7 +159,7 @@ export function DreamAIPage({
 
       // 调用 AI 大模型
       const result = await openAICustom(
-        "gpt-3.5-turbo", // 可以根据需要调整模型
+        AI_MODEL.GPT_35_TURBO , // 可以根据需要调整模型
         messagesForAI,
         {
           stream: true,
@@ -353,7 +353,7 @@ export function DreamAIPage({
         submitResult = await submitVideoGeneration({
           prompt: videoGenerationPrompt,
           // model: 'veo-3.0-generate-preview'
-          model: 'LongCat-Video-Medium'
+          model: AI_MODEL.VEO_3_GEN
         })
 
         if (!submitResult.success || !submitResult.taskId) {

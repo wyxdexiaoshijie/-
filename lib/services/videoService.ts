@@ -1,4 +1,5 @@
 import { API_LIMITS, ERROR_MESSAGES, RETRY_STRATEGIES } from '../config/apiLimits';
+import { AI_MODEL, SORA_CONFIG } from '@/lib/constants';
 
 // 增强的频率限制管理 - 考虑TPM、RPM和应用级别限制
 class EnhancedRateLimitManager {
@@ -109,14 +110,15 @@ export interface TaskQueryResponse {
   error?: string;
 }
 
-const API_BASE_URL = 'https://aigc.sankuai.com/v1';
-const API_KEY = '1954071572743766058'; // 使用现有的API密钥
+export const API_BASE_URL = 'https://aigc.sankuai.com/v1';
+export const API_KEY = '1954071572743766058'; // 使用现有的API密钥
+// export const API_KEY = '477068255045982'; // 使用现有的API密钥
 
 // 提交视频生成任务
 export const submitVideoGeneration = async (
   request: VideoGenerationRequest
 ): Promise<VideoGenerationResponse> => {
-  const model = request.model || 'veo-2.0-generate-001';
+  const model = request.model || AI_MODEL.SORA;
   
   try {
     // 检查是否可以发起请求
@@ -134,29 +136,56 @@ export const submitVideoGeneration = async (
       enhancedRateLimitManager.startRequest(model);
       
       try {
+        // 根据模型类型构建不同的请求体
+        let requestBody;
+        
+        if (model === AI_MODEL.SORA) {
+          // Sora模型需要特定的请求格式
+          requestBody = {
+            width: SORA_CONFIG.width,
+            height: SORA_CONFIG.height,
+            n_seconds: SORA_CONFIG.n_seconds,
+            model: model,
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  {
+                    type: 'text',
+                    text: request.prompt
+                  }
+                ]
+              }
+            ]
+          };
+        } else {
+          // 其他模型使用标准格式
+          requestBody = {
+            model: model,
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  {
+                    type: 'text',
+                    text: request.prompt
+                  }
+                ]
+              }
+            ]
+          };
+        }
+
         const response = await fetch(`${API_BASE_URL}/openai/native/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${API_KEY}`,
-          'Content-Type': 'application/json',
-          'Accept': '*/*',
-          'Connection': 'keep-alive'
-        },
-        body: JSON.stringify({
-          model: model,
-          messages: [
-            {
-              role: 'user',
-              content: [
-                {
-                  type: 'text',
-                  text: request.prompt
-                }
-              ]
-            }
-          ]
-        })
-      });
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${API_KEY}`,
+            'Content-Type': 'application/json',
+            'Accept': '*/*',
+            'Connection': 'keep-alive'
+          },
+          body: JSON.stringify(requestBody)
+        });
 
       if (!response.ok) {
         if (response.status === 429) {
@@ -167,13 +196,39 @@ export const submitVideoGeneration = async (
 
       const data = await response.json();
       
+      console.log('Sora模型响应数据:', JSON.stringify(data, null, 2));
+      
+      // 检查Sora模型的直接响应格式
+      if (data.task_id) {
+        console.log('直接获取到task_id:', data.task_id);
+        return {
+          success: true,
+          taskId: data.task_id,
+          status: 'submitted'
+        };
+      }
+      
+      // 检查Sora模型的generations字段
+      if (data.generations && data.generations.length > 0 && data.generations[0].job_id) {
+        const jobId = data.generations[0].job_id;
+        console.log('从generations中获取到job_id:', jobId);
+        return {
+          success: true,
+          taskId: jobId,
+          status: 'submitted'
+        };
+      }
+      
       // 检查响应中是否包含task_id
       if (data.choices && data.choices[0]?.message?.content) {
         // 尝试从响应内容中提取task_id
         const content = data.choices[0].message.content;
+        console.log('响应内容:', content);
+        
         const taskIdMatch = content.match(/task_id[:\s]*([a-f0-9-]+)/i);
         
         if (taskIdMatch) {
+          console.log('从响应内容中提取到task_id:', taskIdMatch[1]);
           return {
             success: true,
             taskId: taskIdMatch[1],
@@ -182,15 +237,26 @@ export const submitVideoGeneration = async (
         }
       }
 
-      // 如果响应格式不同，尝试其他可能的字段
-      if (data.task_id) {
+      // 尝试其他可能的字段名
+      if (data.taskId) {
+        console.log('获取到taskId字段:', data.taskId);
         return {
           success: true,
-          taskId: data.task_id,
+          taskId: data.taskId,
+          status: 'submitted'
+        };
+      }
+      
+      if (data.id) {
+        console.log('获取到id字段:', data.id);
+        return {
+          success: true,
+          taskId: data.id,
           status: 'submitted'
         };
       }
 
+      console.error('无法获取任务ID，响应数据:', data);
       throw new Error('无法获取任务ID，请检查API响应格式');
     } finally {
       // 结束请求
@@ -229,28 +295,57 @@ export const queryVideoGenerationStatus = async (
 
     const data = await response.json();
     
+    console.log(`任务 ${taskId} 状态查询响应:`, JSON.stringify(data, null, 2));
+    
     // 根据API响应格式处理结果
-    if (data.status === 'completed' && data.video_url) {
+    // 检查Sora模型的特殊响应格式
+    if (data.task_status === 'SUCCESS' && data.video_result && data.video_result.length > 0) {
+      const videoUrl = data.video_result[0].url;
+      console.log(`任务 ${taskId} 完成，视频URL:`, videoUrl);
+      return {
+        success: true,
+        status: 'completed',
+        videoUrl: videoUrl
+      };
+    } else if (data.task_status === 'PROCESSING' || data.task_status === 'PENDING') {
+      console.log(`任务 ${taskId} 正在处理中...`);
+      return {
+        success: true,
+        status: 'processing'
+      };
+    } else if (data.task_status === 'FAILED' || data.task_status === 'ERROR') {
+      console.error(`任务 ${taskId} 失败:`, data.error_message || '未知错误');
+      return {
+        success: false,
+        status: 'failed',
+        error: data.error_message || '视频生成失败'
+      };
+    } else if (data.status === 'completed' && data.video_url) {
+      // 兼容其他模型的响应格式
+      console.log(`任务 ${taskId} 完成，视频URL:`, data.video_url);
       return {
         success: true,
         status: 'completed',
         videoUrl: data.video_url
       };
     } else if (data.status === 'processing') {
+      console.log(`任务 ${taskId} 正在处理中...`);
       return {
         success: true,
         status: 'processing'
       };
     } else if (data.status === 'failed') {
+      console.error(`任务 ${taskId} 失败:`, data.error_message);
       return {
         success: false,
         status: 'failed',
         error: data.error_message || '视频生成失败'
       };
     } else {
+      console.log(`任务 ${taskId} 状态:`, data.task_status || data.status);
       return {
         success: true,
-        status: data.status || 'unknown'
+        status: data.task_status || data.status || 'unknown'
       };
     }
   }, model);

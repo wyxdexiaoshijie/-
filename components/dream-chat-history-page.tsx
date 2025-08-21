@@ -5,6 +5,7 @@ import { ArrowLeft, Play, Sparkles } from "lucide-react"
 import { submitVideoGeneration, waitForVideoGeneration } from "@/lib/services/videoService"
 import { ApiLimitNotice } from "./api-limit-notice"
 import { RateLimitWait } from "./rate-limit-wait"
+import { AI_MODEL } from "@/lib/constants"
 
 interface DreamChatHistoryPageProps {
   record: any
@@ -88,13 +89,13 @@ export function DreamChatHistoryPage({ record, onBack }: DreamChatHistoryPagePro
       try {
         submitResult = await submitVideoGeneration({
           prompt: videoGenerationPrompt,
-          model: 'veo-3.0-generate-preview'
+          model: AI_MODEL.SORA
         })
 
         if (!submitResult.success) {
           if (submitResult.status === 'rate_limited') {
             setVideoGenerationStatus('rate_limited')
-            setRateLimitedModel('veo-3.0-generate-preview')
+            setRateLimitedModel(AI_MODEL.SORA)
             return
           }
           throw new Error(submitResult.error || '视频生成任务提交失败')
@@ -107,14 +108,14 @@ export function DreamChatHistoryPage({ record, onBack }: DreamChatHistoryPagePro
         // 特殊处理频率限制错误
         if (error instanceof Error && error.message.includes('429')) {
           setVideoGenerationStatus('rate_limited')
-          setRateLimitedModel('veo-3.0-generate-preview')
+          setRateLimitedModel(AI_MODEL.SORA)
           return
         }
         throw error
       }
 
       // 等待视频生成完成
-      const videoResult = await waitForVideoGeneration(submitResult.taskId, 'veo-3.0-generate-preview')
+      const videoResult = await waitForVideoGeneration(submitResult.taskId, AI_MODEL.SORA)
 
       if (videoResult.success && videoResult.status === 'completed' && videoResult.videoUrl) {
         // 设置视频URL
