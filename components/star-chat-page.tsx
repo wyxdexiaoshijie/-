@@ -13,8 +13,8 @@ export function StarChatPage({ user, onBack }: StarChatPageProps) {
   const [timeLeft, setTimeLeft] = useState(24 * 60 * 60) // 24小时倒计时
   const [message, setMessage] = useState("")
   const [messages, setMessages] = useState([
-    { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: "刚刚" },
-    { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: "刚刚" },
+    { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: Date.now().toString() },
+    { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: Date.now().toString() },
   ])
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -54,7 +54,7 @@ export function StarChatPage({ user, onBack }: StarChatPageProps) {
       id: messages.length + 1,
       text: message,
       sender: "me",
-      time: "刚刚",
+      time: "Date.now().toString()",
     }
 
     setMessages([...messages, newMessage])

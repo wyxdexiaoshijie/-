@@ -274,8 +274,8 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
       showTimer: true,
       sessionId: chatSession.id,
       initialMessages: [
-        { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: "刚刚" },
-        { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: "刚刚" },
+        { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: Date.now().toString() },
+        { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: Date.now().toString() },
       ],
     })
   }
@@ -621,8 +621,8 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
                       showTimer: true,
                       sessionId: session.id,
                       initialMessages: [
-                        { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: "刚刚" },
-                        { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: "刚刚" },
+                        { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: "Date.now().toString()" },
+                        { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: "Date.now().toString()" },
                       ],
                     })
                   }}

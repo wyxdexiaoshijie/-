@@ -92,7 +92,7 @@ export function ServiceListPage({ onBack, onNavigate }: ServiceListPageProps) {
           id: 1,
           text: service.lastMessage,
           sender: "other",
-          time: "刚刚",
+          time: Date.now().toString(),
         },
       ],
     })

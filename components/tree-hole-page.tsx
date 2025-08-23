@@ -3,7 +3,27 @@
 import type React from "react"
 import { useRef, useState, useEffect } from "react"
 import { ArrowLeft, Send, Heart, Star } from "lucide-react"
-import { MOCK_TREE_HOLE_MESSAGES } from "@/lib/constants"
+import { apiManager } from "@/lib/utils/apiManager"
+
+interface TreeHoleMessage {
+  id: string;
+  content: string;
+  authorName: string;
+  likes: number;
+  replies: number;
+  mood?: string;
+  tags: string[];
+  time: string;
+  createdAt: string;
+}
+
+interface TreeHoleStats {
+  totalMessages: number;
+  todayMessages: number;
+  totalReplies: number;
+  todayWarmResponses: number;
+  moodStats: Record<string, number>;
+}
 
 interface TreeHolePageProps {
   onBack: () => void
@@ -17,18 +37,134 @@ export function TreeHolePage({ onBack, onNavigate }: TreeHolePageProps) {
   const [animationType, setAnimationType] = useState<"send" | "receive" | null>(null)
   const [initialTouchY, setInitialTouchY] = useState<number | null>(null)
   const [refreshTriggered, setRefreshTriggered] = useState(false)
+  const [messages, setMessages] = useState<TreeHoleMessage[]>([])
+  const [stats, setStats] = useState<TreeHoleStats | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [sendingMessage, setSendingMessage] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const handleSendSecret = () => {
-    if (!secretText.trim()) return
+  // 获取树洞消息
+  const fetchMessages = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+
+      const data = await apiManager.get('/api/tree-hole?limit=20', {
+        maxRetries: 2,
+        timeout: 8000,
+        retryCondition: (error) => {
+          // 只对网络错误和5xx错误重试，不对4xx错误重试
+          return error.status >= 500 || error.name === 'TimeoutError' || error.message?.includes('fetch');
+        }
+      })
+
+      if (data.success) {
+        setMessages(data.data)
+      } else {
+        setError(data.error || '获取消息失败')
+      }
+    } catch (err: any) {
+      console.error('获取树洞消息失败:', err)
+      if (err.message === '请求频率过高，请稍后再试') {
+        setError('请求过于频繁，请稍后再试')
+      } else if (err.name === 'TimeoutError') {
+        setError('请求超时，请检查网络连接')
+      } else {
+        setError('网络错误，请稍后重试')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // 获取统计信息
+  const fetchStats = async () => {
+    try {
+      const data = await apiManager.get('/api/tree-hole/stats', {
+        maxRetries: 1,
+        timeout: 5000,
+        dedupe: true // 统计信息可以去重
+      })
+
+      if (data.success) {
+        setStats(data.data)
+      }
+    } catch (err) {
+      console.error('获取统计信息失败:', err)
+      // 统计信息失败不影响主要功能，静默处理
+    }
+  }
+
+  // 发送消息
+  const sendMessage = async (content: string) => {
+    try {
+      setSendingMessage(true)
+
+      const data = await apiManager.post('/api/tree-hole', {
+        content,
+        isAnonymous: true,
+        authorName: '匿名用户'
+      }, {
+        maxRetries: 1, // 发送消息只重试1次
+        timeout: 10000,
+        dedupe: false, // 发送消息不去重
+        retryCondition: (error) => {
+          // 只对网络错误重试，不对业务错误重试
+          return error.name === 'TimeoutError' || error.message?.includes('fetch');
+        }
+      })
+
+      if (data.success) {
+        // 发送成功后刷新消息列表
+        await fetchMessages()
+        return true
+      } else {
+        setError(data.error || '发送失败')
+        return false
+      }
+    } catch (err: any) {
+      console.error('发送消息失败:', err)
+      if (err.message === '请求频率过高，请稍后再试') {
+        setError('发送过于频繁，请稍后再试')
+      } else if (err.name === 'TimeoutError') {
+        setError('发送超时，请重试')
+      } else {
+        setError('网络错误，发送失败')
+      }
+      return false
+    } finally {
+      setSendingMessage(false)
+    }
+  }
+
+  // 初始化数据
+  useEffect(() => {
+    fetchStats()
+  }, [])
+
+  // 当显示消息列表时获取消息
+  useEffect(() => {
+    if (showMessages) {
+      fetchMessages()
+    }
+  }, [showMessages])
+
+  const handleSendSecret = async () => {
+    if (!secretText.trim() || sendingMessage) return
 
     setAnimationType("send")
     setIsAnimating(true)
 
+    // 发送消息到后端
+    const success = await sendMessage(secretText)
+
     setTimeout(() => {
       setIsAnimating(false)
-      setSecretText("")
-      // 这里可以添加发送成功的提示
+      if (success) {
+        setSecretText("")
+        // 可以添加成功提示
+      }
     }, 2000)
   }
 
@@ -125,15 +261,49 @@ export function TreeHolePage({ onBack, onNavigate }: TreeHolePageProps) {
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
           >
-            {MOCK_TREE_HOLE_MESSAGES.map((message, index) => (
+            {loading && (
+              <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-2"></div>
+                <p className="text-blue-300">加载中...</p>
+              </div>
+            )}
+
+            {error && (
+              <div className="text-center py-8">
+                <div className="text-4xl mb-2">❌</div>
+                <p className="text-red-400 mb-4">{error}</p>
+                <button
+                  onClick={fetchMessages}
+                  className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                >
+                  重新加载
+                </button>
+              </div>
+            )}
+
+            {!loading && !error && messages.length === 0 && (
+              <div className="text-center py-8">
+                <div className="text-4xl mb-2">💝</div>
+                <p className="text-blue-300">还没有心语消息</p>
+                <p className="text-slate-400 text-sm mt-2">成为第一个分享心声的人吧</p>
+              </div>
+            )}
+
+            {messages.map((message, index) => (
               <div
                 key={message.id}
                 onClick={() =>
                   onNavigate("chat", {
-                    title: "匿名朋友",
+                    title: message.authorName || "匿名朋友",
                     subtitle: "树洞聊天",
                     chatType: "tree-hole",
-                    initialMessages: [{ id: 1, text: message.content, sender: "other", time: message.time }],
+                    chatId: `tree-hole-${message.id}`, // 为每个树洞消息生成唯一的聊天ID
+                    initialMessages: [{
+                      id: 1,
+                      text: message.content,
+                      sender: "other",
+                      time: message.time
+                    }],
                   })
                 }
                 className="flex items-center space-x-3 p-4 bg-gradient-to-r from-slate-800/30 to-indigo-800/20 backdrop-blur-sm rounded-2xl mb-3 hover:from-slate-700/40 hover:to-indigo-700/30 transition-all duration-300 cursor-pointer border border-slate-600/30 hover:border-slate-500/50"
@@ -220,8 +390,13 @@ export function TreeHolePage({ onBack, onNavigate }: TreeHolePageProps) {
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold text-white mb-2 drop-shadow-lg">分享你的心声</h2>
             <p className="text-slate-300 text-lg">
-              今日已有 <span className="font-bold text-blue-400">84445人</span> 收到温暖回应 💙
+              今日已有 <span className="font-bold text-blue-400">{stats?.todayWarmResponses || 0}人</span> 收到温暖回应 💙
             </p>
+            {stats && (
+              <p className="text-slate-400 text-sm mt-2">
+                共有 {stats.totalMessages} 条心语 • 今日新增 {stats.todayMessages} 条
+              </p>
+            )}
           </div>
 
           {/* 输入框 */}
@@ -247,14 +422,14 @@ export function TreeHolePage({ onBack, onNavigate }: TreeHolePageProps) {
           <div className="flex space-x-4 w-full max-w-sm">
             <button
               onClick={handleSendSecret}
-              disabled={!secretText.trim() || isAnimating}
+              disabled={!secretText.trim() || isAnimating || sendingMessage}
               className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 py-4 rounded-2xl text-white font-medium hover:scale-105 transition-transform disabled:opacity-50 disabled:hover:scale-100 shadow-lg"
             >
               <div className="flex items-center justify-center space-x-2">
                 <span>💌</span>
-                <span>发送心语</span>
+                <span>{sendingMessage ? '发送中...' : '发送心语'}</span>
               </div>
-              <div className="text-xs mt-1">剩余3条</div>
+              <div className="text-xs mt-1">匿名分享</div>
             </button>
             <button
               onClick={handleReceiveSecret}

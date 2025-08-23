@@ -1,0 +1,12 @@
+type: cloudnative
+node: 20
+cmd:
+  - npm install
+  - npm run build
+target:
+  - ./
+runCmd:
+  - npm run start
+ports:
+  - 3000
+projectID: ab164f7d-a0f3-4577-b6d3-9bc1a8cc04b7

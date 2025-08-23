@@ -35,6 +35,8 @@ import { BookServicePage } from "@/components/book-service-page"
 import { MessagesPage } from "@/components/messages-page"
 import { UniversalChat } from "@/components/universal-chat"
 import { openAICustom } from "@/lib/utils"
+import { MusicCacheService } from "@/lib/services/musicCacheService"
+import { CacheDebugPanel } from "@/components/cache-debug-panel"
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("home")
@@ -58,9 +60,17 @@ export default function App() {
   // 星图聊天会话
   const [activeChatSessions, setActiveChatSessions] = useState<any[]>([])
 
+  // 缓存调试面板状态
+  const [showCacheDebug, setShowCacheDebug] = useState(false)
+
   useEffect(() => {
       // const res = openAICustom('gpt-4o-mini',[{role:'user',content:'你是谁？你是什么大模型？'}])
       // console.log('回答我',res)
+
+      // 预加载音乐数据
+      MusicCacheService.preloadMusicData().catch(error => {
+        console.warn('预加载音乐数据失败:', error)
+      })
   }, [])
   const handleNavigate = (page: string, data?: any) => {
     // 检查是否需要登录
@@ -191,7 +201,9 @@ export default function App() {
       case "profile":
         return <ProfilePage onNavigate={handleNavigate} userInfo={userInfo} />
       case "favorites":
-        return <FavoritesPage onBack={handleBack} onNavigate={handleNavigate} />
+        return <FavoritesPage onBack={handleBack} onNavigate={handleNavigate} type='favorites'/>
+      case "likes":
+        return <FavoritesPage onBack={handleBack} onNavigate={handleNavigate} type="likes"/>
       case "recharge":
         return <RechargePage onBack={handleBack} />
       case "invite":
@@ -352,6 +364,12 @@ export default function App() {
       <div className="relative z-10">{renderTabContent()}</div>
 
       {shouldShowBottomNav() && <BottomNavigation activeTab={activeTab} onTabChange={handleTabChange} />}
+
+      {/* 缓存调试面板 */}
+      <CacheDebugPanel
+        isVisible={showCacheDebug}
+        onToggle={() => setShowCacheDebug(!showCacheDebug)}
+      />
     </div>
   )
 }

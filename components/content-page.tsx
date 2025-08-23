@@ -5,19 +5,35 @@ import type React from "react"
 import { useState, useRef, useEffect } from "react"
 import { Play, Pause, SkipBack, SkipForward, Volume2, Phone, MessageCircle, X } from "lucide-react"
 import Image from "next/image"
-import { musicAPI, sleepMasterAPI } from "@/lib/services/apiService"
+import { videoAPI, sleepMasterAPI } from "@/lib/services/apiService"
+import { ContentPageCacheManager } from "@/lib/services/cacheService"
+import { MusicCacheService } from "@/lib/services/musicCacheService"
 
 interface Music {
-  _id: string;
+  _id?: string;
   title: string;
   artist: string;
   duration: string;
   cover: string;
   url: string;
-  category: string;
-  playCount: number;
-  createdAt: string;
-  updatedAt: string;
+  category?: string;
+  playCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  name?: string;
+  picurl?: string;
+}
+
+interface Video {
+  _id?: string;
+  title: string;
+  duration: string;
+  thumbnail: string;
+  url?: string;
+  description?: string;
+  category?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 interface SleepMaster {
@@ -57,6 +73,7 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
   const [volume, setVolume] = useState(1)
   const [audioError, setAudioError] = useState(false)
   const [music, setMusic] = useState<Music[]>([])
+  const [videos, setVideos] = useState<Video[]>([])
   const [sleepMasters, setSleepMasters] = useState<SleepMaster[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -67,18 +84,105 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
     const fetchData = async () => {
       try {
         setLoading(true)
-        const [musicResponse, sleepMastersResponse] = await Promise.all([
-          musicAPI.getMusic({ limit: 20 }),
+
+        // 检查是否有完整的缓存数据
+        const cachedData = ContentPageCacheManager.getAllCachedData()
+        if (cachedData) {
+          const remainingTime = ContentPageCacheManager.getCacheRemainingTime()
+          console.log(`📦 使用缓存数据，剩余时间: ${remainingTime}秒`)
+
+          setMusic(cachedData.music)
+          setVideos(cachedData.videos)
+          setSleepMasters(cachedData.sleepMasters)
+          setLoading(false)
+          return
+        }
+
+        console.log('🔄 缓存已过期或不存在，正在获取新数据...')
+
+        // 并行获取所有数据
+        const [musicResults, videosResponse, sleepMastersResponse] = await Promise.all([
+          MusicCacheService.getMusicData(),
+          videoAPI.getPublicVideos('梦境科普', 1, 10).catch(() => null),
           sleepMasterAPI.getSleepMasters({ limit: 20 })
         ])
 
-        if (musicResponse.success) {
-          setMusic(musicResponse.data)
+        // 转换音乐数据格式
+        const musicData = musicResults.map(music => ({
+          _id: music._id,
+          title: music.title,
+          artist: music.artist,
+          duration: music.duration,
+          cover: music.cover,
+          url: music.url,
+          category: music.category,
+          playCount: music.playCount,
+          createdAt: music.createdAt,
+          updatedAt: music.updatedAt
+        }))
+
+        setMusic(musicData)
+
+        // 处理视频数据，优先使用数据库数据，如果没有则使用默认视频
+        let videoData: Video[] = []
+        if (videosResponse && (videosResponse as any).success && (videosResponse as any).data?.videos?.length > 0) {
+          // 使用数据库中的真实视频数据
+          videoData = (videosResponse as any).data.videos.map((video: any) => ({
+            _id: video._id,
+            title: video.title,
+            duration: video.duration,
+            thumbnail: video.thumbnailUrl || '/placeholder.svg?height=120&width=200&text=科普视频',
+            url: video.videoUrl || '', // 如果没有URL则为空，避免CORS问题
+            description: video.description,
+            category: video.category
+          }))
+        } else {
+          // 使用默认视频资源 - 设置为空URL避免CORS问题
+          videoData = [
+            {
+              _id: 'default_video_1',
+              title: '梦境的科学解释',
+              duration: '8:30',
+              thumbnail: '/placeholder.svg?height=120&width=200&text=科普视频1',
+              url: '', // 设置为空避免CORS问题
+              description: '从神经科学角度解析梦境形成机制',
+              category: '梦境科普'
+            },
+            {
+              _id: 'default_video_2',
+              title: '常见梦境符号解读',
+              duration: '12:15',
+              thumbnail: '/placeholder.svg?height=120&width=200&text=科普视频2',
+              url: '', // 设置为空避免CORS问题
+              description: '深入解析梦境中常见符号的含义',
+              category: '梦境科普'
+            },
+            {
+              _id: 'default_video_3',
+              title: '如何记录和分析梦境',
+              duration: '10:45',
+              thumbnail: '/placeholder.svg?height=120&width=200&text=科普视频3',
+              url: '', // 设置为空避免CORS问题
+              description: '实用的梦境记录和分析方法',
+              category: '梦境科普'
+            }
+          ]
+        }
+        setVideos(videoData)
+
+        if (sleepMastersResponse && (sleepMastersResponse as any).success) {
+          setSleepMasters((sleepMastersResponse as any).data)
         }
 
-        if (sleepMastersResponse.success) {
-          setSleepMasters(sleepMastersResponse.data)
+        // 缓存所有数据
+        const allData = {
+          music: musicData,
+          videos: videoData,
+          sleepMasters: sleepMastersResponse && (sleepMastersResponse as any).success ? (sleepMastersResponse as any).data : []
         }
+        ContentPageCacheManager.setAllCachedData(allData)
+        console.log('💾 数据已缓存，缓存时长: 60秒')
+
       } catch (err) {
         setError('获取数据失败')
         console.error('获取数据错误:', err)
@@ -222,16 +326,18 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
   const skipTrack = (direction: "prev" | "next") => {
     if (!currentTrack || music.length === 0) return
 
-    const currentIndex = music.findIndex((track) => track._id === currentTrack._id)
+    const currentIndex = music.findIndex((track) => track._id === currentTrack?._id)
     let nextIndex
 
     if (direction === "next") {
-      nextIndex = (currentIndex + 1) % music.length
+      nextIndex = currentIndex >= 0 ? (currentIndex + 1) % music.length : 0
     } else {
-      nextIndex = (currentIndex - 1 + music.length) % music.length
+      nextIndex = currentIndex >= 0 ? (currentIndex - 1 + music.length) % music.length : music.length - 1
     }
 
-    playTrack(music[nextIndex])
+    if (music[nextIndex]) {
+      playTrack(music[nextIndex])
+    }
   }
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -422,34 +528,21 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
           </h2>
 
           <div className="grid grid-cols-1 gap-4">
-            {[
-              {
-                title: "梦境的科学解释",
-                duration: "8:30",
-                thumbnail: "/placeholder.svg?height=120&width=200&text=科普视频1",
-                description: "从神经科学角度解析梦境形成机制",
-              },
-              {
-                title: "常见梦境符号解读",
-                duration: "12:15",
-                thumbnail: "/placeholder.svg?height=120&width=200&text=科普视频2",
-                description: "深入解析梦境中常见符号的含义",
-              },
-              {
-                title: "如何记录和分析梦境",
-                duration: "10:45",
-                thumbnail: "/placeholder.svg?height=120&width=200&text=科普视频3",
-                description: "实用的梦境记录和分析方法",
-              },
-            ].map((video, index) => (
+            {videos.map((video) => (
               <button
-                key={index}
-                onClick={() => onNavigate("video-detail", video)}
+                key={video._id}
+                onClick={() => onNavigate("video-detail", {
+                  ...video,
+                  // 确保视频详情页能正确处理CORS问题
+                  videoUrl: video.url || '',
+                  videoTitle: video.title,
+                  videoError: !video.url // 如果没有URL，标记为错误状态
+                })}
                 className="flex items-center space-x-4 p-4 bg-slate-800/30 rounded-xl hover:bg-slate-800/50 transition-colors"
               >
                 <div className="relative">
                   <Image
-                    src={video.thumbnail || "/placeholder.svg"}
+                    src={video.thumbnail || "/placeholder.svg?height=120&width=200&text=科普视频"}
                     alt={video.title}
                     width={120}
                     height={80}
@@ -465,13 +558,29 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
                   <div className="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-1 rounded">
                     {video.duration}
                   </div>
+                  {/* 如果没有视频URL，显示演示标识 */}
+                  {!video.url && (
+                    <div className="absolute top-2 left-2 bg-purple-500/80 text-white text-xs px-2 py-1 rounded">
+                      演示
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1 text-left">
                   <h3 className="text-white font-medium mb-2">{video.title}</h3>
                   <p className="text-slate-300 text-sm">{video.description}</p>
+                  {!video.url && (
+                    <p className="text-purple-400 text-xs mt-1">💡 演示模式 - 模拟视频播放体验</p>
+                  )}
                 </div>
               </button>
             ))}
+
+            {videos.length === 0 && (
+              <div className="text-center py-8">
+                <div className="text-4xl mb-2">🎬</div>
+                <p className="text-slate-400">暂无视频数据</p>
+              </div>
+            )}
           </div>
 
           {/* 文字详解 */}
@@ -586,7 +695,7 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
                             id: 1,
                             text: `你好，我是${master.name}，很高兴为你提供助眠服务 💤`,
                             sender: "other",
-                            time: "刚刚",
+                            time: Date.now().toString(),
                           },
                         ],
                       })

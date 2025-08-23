@@ -7,9 +7,10 @@ import Image from "next/image"
 interface FavoritesPageProps {
   onBack: () => void
   onNavigate: (page: string, data?: any) => void
+  type: string
 }
 
-export function FavoritesPage({ onBack, onNavigate }: FavoritesPageProps) {
+export function FavoritesPage({ onBack, onNavigate, type }: FavoritesPageProps) {
   const favoriteDreams = MOCK_DREAMS.slice(0, 4) // 模拟收藏的梦境
 
   return (
@@ -19,7 +20,7 @@ export function FavoritesPage({ onBack, onNavigate }: FavoritesPageProps) {
         <button onClick={onBack} className="p-2 hover:bg-slate-700/50 rounded-full transition-colors">
           <ArrowLeft className="w-6 h-6 text-white" />
         </button>
-        <h1 className="text-lg font-semibold text-white">我的收藏</h1>
+        <h1 className="text-lg font-semibold text-white">我的{type==='favorites'?'收藏':'喜欢'}</h1>
         <div className="w-10" />
       </div>
 
@@ -58,7 +59,7 @@ export function FavoritesPage({ onBack, onNavigate }: FavoritesPageProps) {
         {favoriteDreams.length === 0 && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">💝</div>
-            <h3 className="text-white text-lg font-medium mb-2">还没有收藏</h3>
+            <h3 className="text-white text-lg font-medium mb-2">还没有{type==='favorites'?'收藏':'喜欢'}</h3>
             <p className="text-slate-400">去发现一些有趣的梦境吧</p>
           </div>
         )}

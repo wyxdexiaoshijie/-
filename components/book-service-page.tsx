@@ -16,6 +16,36 @@ export function BookServicePage({ master, onBack, onNavigate }: BookServicePageP
   const [duration, setDuration] = useState(60)
   const [requirements, setRequirements] = useState("")
 
+  // 安全检查和默认值
+  if (!master) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-900 to-purple-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">❌</div>
+          <h3 className="text-white text-lg font-medium mb-2">助眠师信息不存在</h3>
+          <button
+            onClick={onBack}
+            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            返回
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // 解析价格，支持字符串格式（如"100星币/小时"）
+  const parsePrice = (priceStr: string | number): number => {
+    if (typeof priceStr === 'number') return priceStr
+    if (typeof priceStr === 'string') {
+      const match = priceStr.match(/(\d+)/)
+      return match ? parseInt(match[1]) : 100
+    }
+    return 100 // 默认价格
+  }
+
+  const basePrice = parsePrice(master.price || "100星币/小时")
+
   const availableDates = [
     { date: "2024-01-16", label: "今天" },
     { date: "2024-01-17", label: "明天" },
@@ -25,12 +55,12 @@ export function BookServicePage({ master, onBack, onNavigate }: BookServicePageP
   const availableTimes = ["20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00"]
 
   const durationOptions = [
-    { value: 30, label: "30分钟", price: master.price * 0.5 },
-    { value: 60, label: "60分钟", price: master.price },
-    { value: 90, label: "90分钟", price: master.price * 1.5 },
+    { value: 30, label: "30分钟", price: Math.round(basePrice * 0.5) },
+    { value: 60, label: "60分钟", price: basePrice },
+    { value: 90, label: "90分钟", price: Math.round(basePrice * 1.5) },
   ]
 
-  const totalPrice = durationOptions.find((d) => d.value === duration)?.price || master.price
+  const totalPrice = durationOptions.find((d) => d.value === duration)?.price || basePrice
 
   const handleBooking = () => {
     if (!selectedDate || !selectedTime) {
@@ -41,15 +71,15 @@ export function BookServicePage({ master, onBack, onNavigate }: BookServicePageP
     // 确认预约
     if (
       confirm(
-        `确认预约 ${master.name} 的服务吗？\n时间：${selectedDate} ${selectedTime}\n时长：${duration}分钟\n费用：${totalPrice}星币`,
+        `确认预约 ${master.name || "助眠师"} 的服务吗？\n时间：${selectedDate} ${selectedTime}\n时长：${duration}分钟\n费用：${totalPrice}星币`,
       )
     ) {
       // 跳转到聊天页面
       onNavigate("chat", {
-        title: master.name,
+        title: master.name || "助眠师",
         subtitle: "助眠师服务",
         chatType: "sleep-master",
-        avatar: master.avatar,
+        avatar: master.avatar || "/placeholder.svg",
       })
     }
   }
@@ -71,14 +101,14 @@ export function BookServicePage({ master, onBack, onNavigate }: BookServicePageP
           <div className="flex items-center space-x-3">
             <Image
               src={master.avatar || "/placeholder.svg"}
-              alt={master.name}
+              alt={master.name || "助眠师"}
               width={50}
               height={50}
               className="rounded-full"
             />
             <div>
-              <h3 className="text-white font-medium">{master.name}</h3>
-              <p className="text-slate-300 text-sm">{master.specialty}</p>
+              <h3 className="text-white font-medium">{master.name || "未知助眠师"}</h3>
+              <p className="text-slate-300 text-sm">{master.specialty || "专业助眠服务"}</p>
               <div className="flex items-center space-x-1 mt-1">
                 <div className="w-2 h-2 bg-green-400 rounded-full"></div>
                 <span className="text-green-400 text-xs">在线</span>

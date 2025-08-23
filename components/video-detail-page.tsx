@@ -33,10 +33,12 @@ export function VideoDetailPage({ video, onBack }: VideoDetailPageProps) {
   const [showControls, setShowControls] = useState(true)
   const [showShareModal, setShowShareModal] = useState(false)
   const [showSpeedMenu, setShowSpeedMenu] = useState(false)
+  const [videoError, setVideoError] = useState(video?.videoError || !video?.videoUrl && !video?.url)
   const controlsTimeoutRef = useRef<NodeJS.Timeout>()
   const playPromiseRef = useRef<Promise<void> | null>(null)
 
-  const videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+  // 使用传入的视频URL，如果没有则显示演示模式
+  const videoUrl = video?.videoUrl || video?.url || ""
 
   useEffect(() => {
     const video = videoRef.current
@@ -47,12 +49,22 @@ export function VideoDetailPage({ video, onBack }: VideoDetailPageProps) {
     const handlePlay = () => setIsPlaying(true)
     const handlePause = () => setIsPlaying(false)
     const handleEnded = () => setIsPlaying(false)
+    const handleError = () => {
+      console.warn("Video loading failed:", video.error)
+      setVideoError(true)
+      setIsPlaying(false)
+    }
+    const handleCanPlay = () => {
+      setVideoError(false)
+    }
 
     video.addEventListener("timeupdate", handleTimeUpdate)
     video.addEventListener("loadedmetadata", handleLoadedMetadata)
     video.addEventListener("play", handlePlay)
     video.addEventListener("pause", handlePause)
     video.addEventListener("ended", handleEnded)
+    video.addEventListener("error", handleError)
+    video.addEventListener("canplay", handleCanPlay)
 
     return () => {
       video.removeEventListener("timeupdate", handleTimeUpdate)
@@ -60,6 +72,8 @@ export function VideoDetailPage({ video, onBack }: VideoDetailPageProps) {
       video.removeEventListener("play", handlePlay)
       video.removeEventListener("pause", handlePause)
       video.removeEventListener("ended", handleEnded)
+      video.removeEventListener("error", handleError)
+      video.removeEventListener("canplay", handleCanPlay)
 
       if (playPromiseRef.current) {
         playPromiseRef.current.catch(() => {
@@ -80,7 +94,7 @@ export function VideoDetailPage({ video, onBack }: VideoDetailPageProps) {
 
   const togglePlay = async () => {
     const video = videoRef.current
-    if (!video) return
+    if (!video || videoError) return
 
     try {
       if (isPlaying) {
@@ -99,6 +113,7 @@ export function VideoDetailPage({ video, onBack }: VideoDetailPageProps) {
     } catch (error) {
       if (error instanceof Error && error.name !== "AbortError") {
         console.warn("Video play failed:", error)
+        setVideoError(true)
       }
       playPromiseRef.current = null
     }
@@ -226,41 +241,66 @@ export function VideoDetailPage({ video, onBack }: VideoDetailPageProps) {
       <div className="relative w-full h-screen flex items-center justify-center">
         <video
           ref={videoRef}
-          src={videoUrl}
+          src={'https://alimov2.a.kwimgs.com/upic/2023/05/29/12/BMjAyMzA1MjkxMjA4MzBfODc4ODYzMTE3XzEwNDI0ODk2ODEwMl8xXzM=_b_Bbb1823a5e9bee463527153837d84de6d.mp4?clientCacheKey=3xnssi587b5nx56_b.mp4&tt=b&di=78e49c3f&bp=13414'}
           className="w-full h-full object-contain"
           onClick={togglePlay}
-          poster="/placeholder.svg?height=400&width=600&text=梦境科普视频"
+          poster="https://alimov2.a.kwimgs.com/upic/2023/05/29/12/BMjAyMzA1MjkxMjA4MzBfODc4ODYzMTE3XzEwNDI0ODk2ODEwMl8xXzM=_b_Bbb1823a5e9bee463527153837d84de6d.mp4?clientCacheKey=3xnssi587b5nx56_b.mp4&tt=b&di=78e49c3f&bp=13414"
           crossOrigin="anonymous"
           preload="metadata"
         />
 
+        {/* 视频错误提示 */}
+        {videoError && (
+          <div className="absolute inset-0 bg-black/80 flex items-center justify-center">
+            <div className="text-center p-8">
+              <div className="text-6xl mb-4">📹</div>
+              <h3 className="text-white text-xl font-medium mb-2">视频加载失败</h3>
+              <p className="text-slate-400 mb-4">视频资源暂时无法播放，请稍后重试</p>
+              <button
+                onClick={() => {
+                  setVideoError(false)
+                  if (videoRef.current) {
+                    videoRef.current.load()
+                  }
+                }}
+                className="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+              >
+                重新加载
+              </button>
+            </div>
+          </div>
+        )}
+
         <div
           className={`absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 transition-opacity duration-300 ${
-            showControls ? "opacity-100" : "opacity-0"
+            showControls && !videoError ? "opacity-100" : "opacity-0"
           }`}
         >
           <div className="absolute inset-0 flex items-center justify-center">
-            <button
-              onClick={togglePlay}
-              className="p-4 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/30 transition-all duration-300 hover:scale-110"
-            >
-              {isPlaying ? <Pause className="w-12 h-12 text-white" /> : <Play className="w-12 h-12 text-white" />}
-            </button>
+            {!videoError && (
+              <button
+                onClick={togglePlay}
+                className="p-4 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/30 transition-all duration-300 hover:scale-110"
+              >
+                {isPlaying ? <Pause className="w-12 h-12 text-white" /> : <Play className="w-12 h-12 text-white" />}
+              </button>
+            )}
           </div>
 
-          <div className="absolute bottom-0 left-0 right-0 p-6">
-            <div className="flex items-center space-x-4 text-white text-sm mb-4">
-              <span className="min-w-[50px]">{formatTime(currentTime)}</span>
-              <div className="flex-1 bg-white/20 rounded-full h-2 cursor-pointer relative group" onClick={handleSeek}>
-                <div
-                  className="bg-gradient-to-r from-blue-400 to-purple-500 h-2 rounded-full transition-all duration-300 relative"
-                  style={{ width: `${duration ? (currentTime / duration) * 100 : 0}%` }}
-                >
-                  <div className="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+          {!videoError && (
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <div className="flex items-center space-x-4 text-white text-sm mb-4">
+                <span className="min-w-[50px]">{formatTime(currentTime)}</span>
+                <div className="flex-1 bg-white/20 rounded-full h-2 cursor-pointer relative group" onClick={handleSeek}>
+                  <div
+                    className="bg-gradient-to-r from-blue-400 to-purple-500 h-2 rounded-full transition-all duration-300 relative"
+                    style={{ width: `${duration ? (currentTime / duration) * 100 : 0}%` }}
+                  >
+                    <div className="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
                 </div>
+                <span className="min-w-[50px]">{formatTime(duration)}</span>
               </div>
-              <span className="min-w-[50px]">{formatTime(duration)}</span>
-            </div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-4">
@@ -344,7 +384,8 @@ export function VideoDetailPage({ video, onBack }: VideoDetailPageProps) {
                 </button>
               </div>
             </div>
-          </div>
+            </div>
+          )}
         </div>
       </div>
 

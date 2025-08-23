@@ -15,7 +15,7 @@ export function EnhancedFeatures({ onNavigate, userInfo }: EnhancedFeaturesProps
       type: "system",
       title: "每日签到奖励",
       message: "连续签到7天，获得50星币奖励！",
-      time: "刚刚",
+      time: Date.now().toString(),
       unread: true,
     },
     {
@@ -180,13 +180,13 @@ export function QuickActions({ onNavigate }: { onNavigate: (page: string) => voi
         <div className="text-sm font-medium">记录梦境</div>
       </button>
 
-      <button
+      {/* <button
         onClick={() => onNavigate("dream-ai")}
         className="bg-gradient-to-r from-purple-500 to-pink-500 p-4 rounded-xl text-white text-center hover:scale-105 transition-transform"
       >
         <div className="text-2xl mb-2">🔮</div>
         <div className="text-sm font-medium">AI解梦</div>
-      </button>
+      </button> */}
 
       <button
         onClick={() => onNavigate("sleep-master-list")}
@@ -196,13 +196,13 @@ export function QuickActions({ onNavigate }: { onNavigate: (page: string) => voi
         <div className="text-sm font-medium">助眠师</div>
       </button>
 
-      <button
+      {/* <button
         onClick={() => onNavigate("content")}
         className="bg-gradient-to-r from-orange-500 to-red-500 p-4 rounded-xl text-white text-center hover:scale-105 transition-transform"
       >
         <div className="text-2xl mb-2">🎵</div>
         <div className="text-sm font-medium">助眠音频</div>
-      </button>
+      </button> */}
     </div>
   )
 }
