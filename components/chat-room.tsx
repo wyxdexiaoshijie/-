@@ -5,7 +5,6 @@ import { ArrowLeft, Send, Mic, Phone } from "lucide-react"
 import Image from "next/image"
 import { openAICustom, createStreamingAIHandler } from "@/lib/utils"
 import { createMessageArray } from "@/lib/prompts"
-import { apiManager } from "@/lib/utils/apiManager"
 
 interface ChatMessage {
   id: number
@@ -26,7 +25,6 @@ interface ChatRoomProps {
   onCall?: () => void
   initialMessages?: ChatMessage[]
   chatType?: "tree-hole" | "star-map" | "sleep-master"
-  chatId?: string // 可选的聊天ID，用于加载历史记录
 }
 
 export function ChatRoom({
@@ -40,79 +38,15 @@ export function ChatRoom({
   onCall,
   initialMessages = [],
   chatType = "tree-hole",
-  chatId,
 }: ChatRoomProps) {
   const [timeLeft, setTimeLeft] = useState(timerDuration)
   const [message, setMessage] = useState("")
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages)
   const messagesEndRef = useRef<HTMLDivElement>(null)
-  const [chatStartTime] = useState(new Date())
-  const [currentUserId] = useState("68a35586121788306923e6a6") // 临时用户ID，实际应从用户状态获取
-  const [currentUsername] = useState("测试用户") // 临时用户名，实际应从用户状态获取
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false)
-  const [currentChatId, setCurrentChatId] = useState<string | null>(chatId || null)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
-
-  // 加载历史聊天记录
-  const loadChatHistory = async () => {
-    if (!currentChatId) return;
-
-    try {
-      setIsLoadingHistory(true);
-
-      // 首先尝试通过ID直接获取聊天记录
-      try {
-        const data = await apiManager.get(`/api/chat-history/${currentChatId}`, {
-          maxRetries: 1,
-          timeout: 5000
-        });
-
-        if (data.success && data.data) {
-          setMessages(data.data.messages || []);
-          console.log('历史聊天记录加载成功');
-          return;
-        }
-      } catch (error) {
-        console.log('直接获取聊天记录失败，尝试查询方式');
-      }
-
-      // 如果直接获取失败，尝试通过查询参数查找
-      if (currentChatId.startsWith('tree-hole-') || currentChatId.startsWith('star-map-')) {
-        try {
-          const data = await apiManager.get(`/api/chat-history?chatId=${encodeURIComponent(currentChatId)}&userId=${currentUserId}&chatType=${chatType}`, {
-            maxRetries: 1,
-            timeout: 5000
-          });
-
-          if (data.success && data.data && data.data.length > 0) {
-            const chatHistory = data.data[0]; // 取第一个匹配的记录
-            setMessages(chatHistory.messages || []);
-            setCurrentChatId(chatHistory._id); // 更新为真实的数据库ID
-            console.log('通过查询找到历史聊天记录');
-            return;
-          }
-        } catch (error) {
-          console.log('查询聊天记录失败');
-        }
-      }
-
-      console.log('未找到历史聊天记录，将创建新的对话');
-    } catch (error) {
-      console.error('加载历史聊天记录时出错:', error);
-    } finally {
-      setIsLoadingHistory(false);
-    }
-  };
-
-  // 组件挂载时加载历史记录
-  useEffect(() => {
-    if (currentChatId && !initialMessages.length) {
-      loadChatHistory();
-    }
-  }, [currentChatId]);
 
   useEffect(() => {
     scrollToBottom()
@@ -141,58 +75,6 @@ export function ChatRoom({
     return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`
   }
 
-  // 保存聊天记录到数据库
-  const saveChatHistory = async (endTime?: Date) => {
-    try {
-      const chatData = {
-        userId: currentUserId,
-        username: currentUsername,
-        chatType,
-        title: `${title} - ${new Date().toLocaleDateString()}`,
-        customChatId: chatId || currentChatId, // 包含自定义聊天ID
-        messages: messages.map(msg => ({
-          ...msg,
-          isStreaming: undefined // 移除流式标记
-        })),
-        startTime: chatStartTime.toISOString(),
-        endTime: endTime?.toISOString()
-      };
-
-      if (currentChatId) {
-        // 更新现有聊天记录
-        const result = await apiManager.put(`/api/chat-history/${currentChatId}`, {
-          messages: chatData.messages,
-          endTime: chatData.endTime,
-          title: chatData.title
-        }, {
-          maxRetries: 1,
-          timeout: 8000,
-          dedupe: false
-        });
-
-        if (result.success) {
-          console.log('聊天记录更新成功');
-        }
-      } else {
-        // 创建新的聊天记录
-        const result = await apiManager.post('/api/chat-history', chatData, {
-          maxRetries: 1,
-          timeout: 8000,
-          dedupe: false
-        });
-
-        // 如果创建成功，保存新的聊天ID
-        if (result.success && result.data._id) {
-          setCurrentChatId(result.data._id);
-          console.log('聊天记录创建成功');
-        }
-      }
-    } catch (error) {
-      console.error('保存聊天记录时出错:', error);
-    }
-  };
-
-
   const sendMessage = async() => {
     if (!message.trim()) return
 
@@ -200,7 +82,7 @@ export function ChatRoom({
       id: messages.length + 1,
       text: message,
       sender: "user",
-      time: Date.now().toString(), 
+      time: "刚刚",
     }
 
     setMessages([...messages, newMessage])
@@ -252,7 +134,7 @@ export function ChatRoom({
                 id: newMessages.length + 1,
                 text: content,
                 sender: "other",
-                time: Date.now().toString(),
+                time: "刚刚",
                 isStreaming: true
               });
             }
@@ -294,7 +176,7 @@ export function ChatRoom({
         id: messages.length + 2,
         text: "抱歉，AI服务暂时不可用，请稍后再试。",
         sender: "other",
-        time: Date.now().toString(),
+        time: "刚刚",
       };
       setMessages(prev => [...prev, errorMessage]);
     }
@@ -318,13 +200,7 @@ export function ChatRoom({
       {/* 头部 */}
       <div className="bg-slate-800/50 backdrop-blur-md p-4">
         <div className="flex items-center justify-between mb-2">
-          <button
-            onClick={async () => {
-              await saveChatHistory(new Date());
-              onBack();
-            }}
-            className="p-2 hover:bg-slate-700/50 rounded-full transition-colors"
-          >
+          <button onClick={onBack} className="p-2 hover:bg-slate-700/50 rounded-full transition-colors">
             <ArrowLeft className="w-6 h-6 text-white" />
           </button>
           <div className="flex items-center space-x-3">
@@ -363,12 +239,6 @@ export function ChatRoom({
 
       {/* 聊天消息区域 */}
       <div className="flex-1 p-4 overflow-y-auto">
-        {isLoadingHistory && (
-          <div className="flex justify-center items-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
-            <span className="ml-2 text-white/70">加载历史记录中...</span>
-          </div>
-        )}
         {messages.map((msg) => (
           <div key={msg.id} className={`flex mb-4 ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
             <div
@@ -409,11 +279,10 @@ export function ChatRoom({
           </button>
           {chatType === "sleep-master" && (
             <button
-              onClick={async () => {
+              onClick={() => {
                 if (confirm("确定要结束当前服务吗？")) {
-                  await saveChatHistory(new Date());
-                  alert("服务已结束，感谢您的使用");
-                  onBack();
+                  alert("服务已结束，感谢您的使用")
+                  onBack()
                 }
               }}
               className="p-3 bg-red-500 rounded-full hover:bg-red-600 transition-colors"

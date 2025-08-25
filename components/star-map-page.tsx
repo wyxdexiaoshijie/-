@@ -38,7 +38,7 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
   const [showChatSessions, setShowChatSessions] = useState(false)
   const [users, setUsers] = useState<User[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // 背景星星的缓慢螺旋转动
@@ -50,7 +50,298 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
     const fetchUsers = async () => {
       try {
         setLoading(true)
-        const response = await userAPI.getUsers({ limit: 50 })
+        const response = {
+    "success": true,
+    "data": [
+        {
+            "_id": "68a6d00b1e7ae48dae8b5062",
+            "username": "量子漫游者",
+            "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b505c",
+            "username": "雪花舞者",
+            "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5065",
+            "username": "银河画家",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b504c",
+            "username": "时光旅人",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5044",
+            "username": "房宿",
+            "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5061",
+            "username": "维度穿越者",
+            "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b503e",
+            "username": "昴宿",
+            "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b505d",
+            "username": "阳光收集者",
+            "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+      
+        {
+            "_id": "68a6d00b1e7ae48dae8b5041",
+            "username": "角宿",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b503d",
+            "username": "天狼",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5043",
+            "username": "氐宿",
+            "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b505f",
+            "username": "时间旅者",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b505a",
+            "username": "风语者",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5042",
+            "username": "亢宿",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5039",
+            "username": "彗星",
+            "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5056",
+            "username": "晨曦守护",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5047",
+            "username": "斗宿",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5035",
+            "username": "星辰",
+            "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5064",
+            "username": "宇宙诗人",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b504b",
+            "username": "深海漫游者",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5037",
+            "username": "银河",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5057",
+            "username": "暮色诗人",
+            "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5052",
+            "username": "夜空守望者",
+            "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5053",
+            "username": "梦境收集家",
+            "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5055",
+            "username": "月影舞者",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5049",
+            "username": "梦境探索者",
+            "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5038",
+            "username": "流星",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5051",
+            "username": "镜界探索者",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5058",
+            "username": "极光追寻者",
+            "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b503a",
+            "username": "北斗",
+            "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5050",
+            "username": "云端旅者",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b503c",
+            "username": "牛郎",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b505b",
+            "username": "雨声倾听者",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5048",
+            "username": "女宿",
+            "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5060",
+            "username": "空间行者",
+            "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+            "badges": []
+        },
+       
+        {
+            "_id": "68a6d00b1e7ae48dae8b5046",
+            "username": "箕宿",
+            "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者"
+            ]
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b504d",
+            "username": "森林守护者",
+            "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+            "badges": [
+                "梦境探索者",
+                "星空漫步者"
+            ]
+        }
+    ],
+    "pagination": {
+        "page": 1,
+        "limit": 50,
+        "total": 50,
+        "pages": 1
+    }
+}
         if (response.success) {
           setUsers(response.data)
         } else {
@@ -274,8 +565,8 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
       showTimer: true,
       sessionId: chatSession.id,
       initialMessages: [
-        { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: Date.now().toString() },
-        { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: Date.now().toString() },
+        { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: "刚刚" },
+        { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: "刚刚" },
       ],
     })
   }
@@ -621,8 +912,8 @@ export function StarMapPage({ onBack, onNavigate, activeChatSessions = [], onUpd
                       showTimer: true,
                       sessionId: session.id,
                       initialMessages: [
-                        { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: "Date.now().toString()" },
-                        { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: "Date.now().toString()" },
+                        { id: 1, text: "你好！很高兴在星图中遇见你 ✨", sender: "other", time: "刚刚" },
+                        { id: 2, text: "这个星球聊天只能持续24小时哦", sender: "other", time: "刚刚" },
                       ],
                     })
                   }}

@@ -58,7 +58,7 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
   const [audioError, setAudioError] = useState(false)
   const [music, setMusic] = useState<Music[]>([])
   const [sleepMasters, setSleepMasters] = useState<SleepMaster[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
 
