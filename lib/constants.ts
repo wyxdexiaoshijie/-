@@ -634,28 +634,20 @@ export const MOCK_MUSIC = [
   {
     id: 1,
     title: "星空下的冥想",
-    artist: "梦境音乐家",
+    // artist: "梦境音乐家",
     duration: "15:30",
     cover: "/music-cover-1.png",
     // 使用一个简单的音频数据URL作为演示
-    url: "data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT",
+    url: "http:\/\/music.163.com\/song\/media\/outer\/url?id=862101001.mp3",
   },
   {
     id: 2,
     title: "深海的呼唤",
-    artist: "自然之声",
+    // artist: "自然之声",
     duration: "12:45",
     cover: "/music-cover-2.png",
-    url: "data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT",
-  },
-  {
-    id: 3,
-    title: "森林晨曲",
-    artist: "大自然",
-    duration: "18:20",
-    cover: "/music-cover-3.png",
-    url: "data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT",
-  },
+    url: "http:\/\/music.163.com\/song\/media\/outer\/url?id=862101001.mp3",
+  }
 ]
 
 export const MOCK_SLEEP_MASTERS = [

@@ -68,9 +68,9 @@ export default function App() {
       // console.log('回答我',res)
 
       // 预加载音乐数据
-      MusicCacheService.preloadMusicData().catch(error => {
-        console.warn('预加载音乐数据失败:', error)
-      })
+      // MusicCacheService.preloadMusicData().catch(error => {
+      //   console.warn('预加载音乐数据失败:', error)
+      // })
   }, [])
   const handleNavigate = (page: string, data?: any) => {
     // 检查是否需要登录

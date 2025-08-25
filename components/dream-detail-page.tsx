@@ -30,7 +30,7 @@ export function DreamDetailPage({ dream, onBack }: DreamDetailPageProps) {
   const [isVideoPlaying, setIsVideoPlaying] = useState(false)
   const [playbackRate, setPlaybackRate] = useState(1)
   const [isLiked, setIsLiked] = useState(false)
-  const [showComments, setShowComments] = useState(true)
+  const [showComments, setShowComments] = useState(false)
   const [comments, setComments] = useState(MOCK_COMMENTS)
   const [newComment, setNewComment] = useState("")
   const [showShareModal, setShowShareModal] = useState(false)
@@ -42,9 +42,6 @@ export function DreamDetailPage({ dream, onBack }: DreamDetailPageProps) {
   const [showControls, setShowControls] = useState(true)
   const [videoError, setVideoError] = useState(false)
   const controlsTimeoutRef = useRef<NodeJS.Timeout>()
-  const [videoUrl, setVideoUrl] = useState<string>("")
-  const [isLoadingVideo, setIsLoadingVideo] = useState(false)
-  const [videoTitle, setVideoTitle] = useState("")
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -53,70 +50,6 @@ export function DreamDetailPage({ dream, onBack }: DreamDetailPageProps) {
 
     document.addEventListener("fullscreenchange", handleFullscreenChange)
     return () => document.removeEventListener("fullscreenchange", handleFullscreenChange)
-  }, [])
-
-  // 获取随机视频资源
-  const fetchRandomVideo = async () => {
-    try {
-      setIsLoadingVideo(true)
-
-      // 首先尝试从数据库获取已完成的梦境视频
-      const response = await fetch('/api/dream-videos?status=completed&limit=50')
-      const data = await response.json()
-
-      if (data.success && data.data && data.data.length > 0) {
-        // 随机选择一个视频
-        const randomIndex = Math.floor(Math.random() * data.data.length)
-        const selectedVideo = data.data[randomIndex]
-
-        if (selectedVideo.videoUrl) {
-          setVideoUrl(selectedVideo.videoUrl)
-          setVideoTitle(selectedVideo.dreamTitle || '梦境还原')
-          console.log('使用数据库中的视频:', selectedVideo.dreamTitle)
-          return
-        }
-      }
-
-      // 如果数据库中没有视频，直接使用演示模式避免CORS问题
-      const demoVideos = [
-        {
-          url: '', // 空URL，使用演示模式
-          title: '梦境还原 - 奇幻世界'
-        },
-        {
-          url: '', // 空URL，使用演示模式
-          title: '梦境还原 - 象之梦'
-        },
-        {
-          url: '', // 空URL，使用演示模式
-          title: '梦境还原 - 火焰之舞'
-        },
-        {
-          url: '', // 空URL，使用演示模式
-          title: '梦境还原 - 龙之传说'
-        }
-      ]
-
-      const randomDemoVideo = demoVideos[Math.floor(Math.random() * demoVideos.length)]
-      setVideoUrl(randomDemoVideo.url)
-      setVideoTitle(randomDemoVideo.title)
-      setVideoError(true) // 设置为演示模式
-      console.log('使用演示模式视频:', randomDemoVideo.title)
-
-    } catch (error) {
-      console.error('获取视频资源失败:', error)
-      // 设置为演示模式，避免CORS问题
-      setVideoUrl('')
-      setVideoTitle('梦境还原 - 演示模式')
-      setVideoError(true)
-    } finally {
-      setIsLoadingVideo(false)
-    }
-  }
-
-  // 组件挂载时获取视频资源
-  useEffect(() => {
-    fetchRandomVideo()
   }, [])
 
   const toggleVideo = () => {
@@ -152,11 +85,9 @@ export function DreamDetailPage({ dream, onBack }: DreamDetailPageProps) {
   }
 
   const handleVideoError = () => {
-    console.warn("Video loading failed, switching to demo mode")
+    console.warn("Video loading failed, using mock playback")
     setVideoError(true)
     setVideoDuration(120)
-    setVideoUrl('')
-    setVideoTitle('梦境还原 - 演示模式')
   }
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -232,7 +163,7 @@ export function DreamDetailPage({ dream, onBack }: DreamDetailPageProps) {
       user: "我",
       avatar: "/user-avatar-1.png",
       content: newComment,
-      time: Date.now().toString(),
+      time: "刚刚",
       likes: 0,
     }
 
@@ -547,7 +478,7 @@ export function DreamDetailPage({ dream, onBack }: DreamDetailPageProps) {
                 isFullscreen && !showControls ? "opacity-0" : "opacity-100"
               }`}
             >
-              <h3 className="text-white font-semibold">{videoTitle || `梦境还原 - ${dream.title}`}</h3>
+              <h3 className="text-white font-semibold">梦境还原 - {dream.title}</h3>
               <div className="flex items-center space-x-2">
                 <button
                   onClick={toggleFullscreen}
@@ -586,30 +517,18 @@ export function DreamDetailPage({ dream, onBack }: DreamDetailPageProps) {
                   </div>
                 </div>
               ) : (
-                <div className="relative">
-                  {isLoadingVideo && (
-                    <div className={`w-full bg-slate-800 flex items-center justify-center ${isFullscreen ? "h-screen" : "h-auto max-h-[60vh] min-h-[300px]"}`}>
-                      <div className="text-center">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
-                        <p className="text-white">正在加载视频资源...</p>
-                      </div>
-                    </div>
-                  )}
-                  {!isLoadingVideo && videoUrl && (
-                    <video
-                      ref={videoRef}
-                      src={videoUrl}
-                      className={`w-full object-contain ${isFullscreen ? "h-screen" : "h-auto max-h-[60vh]"}`}
-                      onPlay={() => setIsVideoPlaying(true)}
-                      onPause={() => setIsVideoPlaying(false)}
-                      onTimeUpdate={handleTimeUpdate}
-                      onLoadedMetadata={handleLoadedMetadata}
-                      onError={handleVideoError}
-                      controls={false}
-                      onClick={toggleVideo}
-                    />
-                  )}
-                </div>
+                <video
+                  ref={videoRef}
+                  src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+                  className={`w-full object-contain ${isFullscreen ? "h-screen" : "h-auto max-h-[60vh]"}`}
+                  onPlay={() => setIsVideoPlaying(true)}
+                  onPause={() => setIsVideoPlaying(false)}
+                  onTimeUpdate={handleTimeUpdate}
+                  onLoadedMetadata={handleLoadedMetadata}
+                  onError={handleVideoError}
+                  controls={false}
+                  onClick={toggleVideo}
+                />
               )}
 
               {/* 视频控制层 */}
