@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // 只在部署环境使用 basePath，本地开发时不使用
+  basePath: process.env.NODE_ENV === 'production' ? '/port-3000' : '',
   eslint: {
     ignoreDuringBuilds: true,
   },
