@@ -5,6 +5,7 @@ import { Search, Plus, Star, MessageSquare, Sparkles } from "lucide-react"
 import Image from "next/image"
 import { EnhancedFeatures, QuickActions } from "./enhanced-features"
 import { dreamAPI } from "@/lib/services/apiService"
+import { MOCK_DREAMS } from "@/lib/constants"
 
 interface Dream {
   _id: string;
@@ -36,29 +37,31 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const [contentType, setContentType] = useState<"hot" | "following">("hot")
   const [showEnhancedFeatures, setShowEnhancedFeatures] = useState(false)
   const [dreams, setDreams] = useState<Dream[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // 获取梦境数据
   useEffect(() => {
-    const fetchDreams = async () => {
-      try {
-        setLoading(true)
-        const response = await dreamAPI.getDreams({ limit: 20 })
-        if (response.success) {
-          setDreams(response.data)
-        } else {
-          setError('获取梦境数据失败')
-        }
-      } catch (err) {
-        setError('网络请求失败')
-        console.error('获取梦境数据错误:', err)
-      } finally {
-        setLoading(false)
-      }
-    }
+    // const fetchDreams = async () => {
+    //   try {
+    //     setLoading(true)
+    //     const response = await dreamAPI.getDreams({ limit: 20 })
+    //     if (response.success) {
+    //       setDreams(response.data)
+    //     } else {
+    //       setError('获取梦境数据失败')
+    //     }
+    //   } catch (err) {
+    //     setError('网络请求失败')
+    //     console.error('获取梦境数据错误:', err)
+    //   } finally {
+    //     setLoading(false)
+    //   }
+    // }
 
-    fetchDreams()
+    // fetchDreams()
+    
+    setDreams(MOCK_DREAMS)
   }, [])
 
   const filteredDreams = useMemo(() => {

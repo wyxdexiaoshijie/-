@@ -404,7 +404,7 @@ async function apiCallWithRetry<T>(
 // 轮询等待视频生成完成
 export const waitForVideoGeneration = async (
   taskId: string,
-  model: string = 'veo-2.0-generate-001',
+  model: string = AI_MODEL.SORA,
   maxWaitTime?: number,
   pollInterval?: number
 ): Promise<TaskQueryResponse> => {

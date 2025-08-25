@@ -353,7 +353,7 @@ export function DreamAIPage({
         submitResult = await submitVideoGeneration({
           prompt: videoGenerationPrompt,
           // model: 'veo-3.0-generate-preview'
-          model: AI_MODEL.VEO_3_GEN
+          model: AI_MODEL.SORA
         })
 
         if (!submitResult.success || !submitResult.taskId) {
