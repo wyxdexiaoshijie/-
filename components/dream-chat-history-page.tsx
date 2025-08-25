@@ -5,6 +5,7 @@ import { ArrowLeft, Play, Sparkles } from "lucide-react"
 import { submitVideoGeneration, waitForVideoGeneration } from "@/lib/services/videoService"
 import { ApiLimitNotice } from "./api-limit-notice"
 import { RateLimitWait } from "./rate-limit-wait"
+import { DemoVideoPlayer } from "./demo-video-player"
 import { AI_MODEL } from "@/lib/constants"
 
 interface DreamChatHistoryPageProps {
@@ -117,10 +118,19 @@ export function DreamChatHistoryPage({ record, onBack }: DreamChatHistoryPagePro
       // 等待视频生成完成
       const videoResult = await waitForVideoGeneration(submitResult.taskId, AI_MODEL.SORA)
 
-      if (videoResult.success && videoResult.status === 'completed' && videoResult.videoUrl) {
-        // 设置视频URL
-        setDreamVideoUrl(videoResult.videoUrl)
+      if (videoResult.success && videoResult.status === 'completed') {
+        // 设置视频URL，如果没有URL则使用演示模式
+        setDreamVideoUrl(videoResult.videoUrl || '/demo-video.mp4')
         setVideoGenerationStatus('completed')
+
+        // 如果没有实际的视频URL，显示提示信息
+        if (!videoResult.videoUrl) {
+          if (videoResult.corsBlocked && videoResult.originalUrl) {
+            console.log('视频生成完成，但因CORS限制无法播放:', videoResult.originalUrl)
+          } else {
+            console.log('视频生成完成，使用演示模式')
+          }
+        }
       } else {
         throw new Error(videoResult.error || '视频生成失败')
       }
@@ -225,21 +235,46 @@ export function DreamChatHistoryPage({ record, onBack }: DreamChatHistoryPagePro
               {videoGenerationStatus === 'completed' && dreamVideoUrl ? (
                 // 视频生成完成，显示视频播放器
                 <div className="w-full">
-                  <video
-                    className="w-full h-48 object-cover"
-                    controls
-                    autoPlay
-                    muted
-                    loop
-                    poster="/placeholder.jpg"
-                  >
-                    <source src={dreamVideoUrl} type="video/mp4" />
-                    <source src={dreamVideoUrl} type="video/webm" />
-                    您的浏览器不支持视频播放。
-                  </video>
+                  {dreamVideoUrl === '/demo-video.mp4' ? (
+                    // 演示模式：使用自定义动画播放器
+                    <DemoVideoPlayer
+                      className="w-full h-48"
+                      dreamContent={chatMessages
+                        .filter((msg) => msg.sender === "user")
+                        .map((msg) => msg.text)
+                        .join(" ")
+                      }
+                    />
+                  ) : (
+                    // 实际视频：使用标准video元素
+                    <video
+                      className="w-full h-48 object-cover"
+                      controls
+                      autoPlay
+                      muted
+                      loop
+                      poster="/placeholder.jpg"
+                    >
+                      <source src={dreamVideoUrl} type="video/mp4" />
+                      <source src={dreamVideoUrl} type="video/webm" />
+                      您的浏览器不支持视频播放。
+                    </video>
+                  )}
                   <div className="p-4 text-center">
                     <span className="text-white font-medium">✨ 梦境还原视频已生成完成 ✨</span>
-                    <p className="text-slate-400 text-sm mt-1">基于你的梦境描述生成</p>
+                    <p className="text-slate-400 text-sm mt-1">
+                      {dreamVideoUrl === '/demo-video.mp4'
+                        ? '演示模式：实际视频已生成但因安全策略无法直接播放'
+                        : '基于你的梦境描述生成'
+                      }
+                    </p>
+                    {dreamVideoUrl !== '/demo-video.mp4' && dreamVideoUrl.includes('sankuai.com') && (
+                      <div className="mt-2 p-2 bg-blue-500/20 rounded-lg">
+                        <p className="text-blue-300 text-xs">
+                          💡 提示：视频已成功生成，但由于浏览器安全策略限制，无法直接播放外部域名视频
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : videoGenerationStatus === 'processing' || videoGenerationStatus === 'submitting' ? (

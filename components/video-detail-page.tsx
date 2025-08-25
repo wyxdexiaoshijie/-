@@ -241,10 +241,10 @@ export function VideoDetailPage({ video, onBack }: VideoDetailPageProps) {
       <div className="relative w-full h-screen flex items-center justify-center">
         <video
           ref={videoRef}
-          src={'https://alimov2.a.kwimgs.com/upic/2023/05/29/12/BMjAyMzA1MjkxMjA4MzBfODc4ODYzMTE3XzEwNDI0ODk2ODEwMl8xXzM=_b_Bbb1823a5e9bee463527153837d84de6d.mp4?clientCacheKey=3xnssi587b5nx56_b.mp4&tt=b&di=78e49c3f&bp=13414'}
+          src={'https://s3plus.vip.sankuai.com/aigc-public-resources/video-generation/baf7a59b-f66b-4e1d-b1fd-8c8266102250.mp4'}
           className="w-full h-full object-contain"
           onClick={togglePlay}
-          poster="https://alimov2.a.kwimgs.com/upic/2023/05/29/12/BMjAyMzA1MjkxMjA4MzBfODc4ODYzMTE3XzEwNDI0ODk2ODEwMl8xXzM=_b_Bbb1823a5e9bee463527153837d84de6d.mp4?clientCacheKey=3xnssi587b5nx56_b.mp4&tt=b&di=78e49c3f&bp=13414"
+          poster="https://s3plus.vip.sankuai.com/aigc-public-resources/video-generation/baf7a59b-f66b-4e1d-b1fd-8c8266102250.mp4"
           crossOrigin="anonymous"
           preload="metadata"
         />

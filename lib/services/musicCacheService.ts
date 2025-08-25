@@ -11,6 +11,8 @@ interface MusicData {
   playCount?: number
   createdAt?: string
   updatedAt?: string
+  isLocal?: boolean // 标识是否为本地文件
+  localPath?: string // 本地文件路径
 }
 
 interface MusicAPIResponse {
@@ -66,6 +68,7 @@ export class MusicCacheService {
     globalCache.delete('music_api_data')
     console.log('🗑️ 音乐缓存已清除')
   }
+
 
   /**
    * 从API获取单首音乐

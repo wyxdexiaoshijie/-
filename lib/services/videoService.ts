@@ -108,6 +108,8 @@ export interface TaskQueryResponse {
   status: string;
   videoUrl?: string;
   error?: string;
+  originalUrl?: string;
+  corsBlocked?: boolean;
 }
 
 export const API_BASE_URL = 'https://aigc.sankuai.com/v1';
@@ -309,7 +311,9 @@ export const queryVideoGenerationStatus = async (
         return {
           success: true,
           status: 'completed',
-          // 不返回videoUrl，前端会自动使用演示模式
+          // 不返回videoUrl，但添加原始URL信息供调试使用
+          originalUrl: videoUrl,
+          corsBlocked: true
         };
       }
 
@@ -430,7 +434,7 @@ export const waitForVideoGeneration = async (
         queryVideoGenerationStatus(taskId, model), model
       );
       
-      if (result.success && result.status === 'completed' && result.videoUrl) {
+      if (result.success && result.status === 'completed') {
         return result;
       }
       

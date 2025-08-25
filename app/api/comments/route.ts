@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { MongoClient, ObjectId } from 'mongodb';
+import { formatCommentTime, formatDateTime } from '@/lib/utils/time-formatter';
 
 // MongoDB 连接配置
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/starry-dream-app';
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest) {
       db.collection('comments').countDocuments({ dreamId: dreamIdObj })
     ]);
     
-    // 为每个评论添加用户信息
+    // 为每个评论添加用户信息和格式化时间
     const commentsWithUsers = await Promise.all(
       comments.map(async (comment) => {
         if (comment.userId) {
@@ -61,10 +62,18 @@ export async function GET(request: NextRequest) {
               _id: user._id,
               username: user.username,
               avatar: user.avatar
-            } : null
+            } : null,
+            // 添加格式化的时间字段
+            timeFormatted: formatCommentTime(comment.createdAt),
+            dateTimeFormatted: formatDateTime(comment.createdAt)
           };
         }
-        return comment;
+        return {
+          ...comment,
+          // 添加格式化的时间字段
+          timeFormatted: formatCommentTime(comment.createdAt),
+          dateTimeFormatted: formatDateTime(comment.createdAt)
+        };
       })
     );
     
@@ -126,8 +135,9 @@ export async function POST(request: NextRequest) {
       avatar,
       dreamId: dreamIdObj,
       likes: 0,
-      createdAt: new Date(),
-      updatedAt: new Date()
+      //时间格式化  
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
     
     const result = await db.collection('comments').insertOne(comment);

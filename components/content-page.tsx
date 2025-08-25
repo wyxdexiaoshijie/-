@@ -75,7 +75,7 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
   const [music, setMusic] = useState<Music[]>([])
   const [videos, setVideos] = useState<Video[]>([])
   const [sleepMasters, setSleepMasters] = useState<SleepMaster[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
 
@@ -102,7 +102,10 @@ export function ContentPage({ onNavigate, globalMusicState, onUpdateMusicState }
 
         // 并行获取所有数据
         const [musicResults, videosResponse, sleepMastersResponse] = await Promise.all([
-          MusicCacheService.getMusicData(),
+          // 优先使用本地音乐，如果没有则使用远程音乐
+          fetch('/api/music/local').then(res => res.json()).then(data =>
+            data.success ? data.data : []
+          ).catch(() => MusicCacheService.getMusicData()),
           videoAPI.getPublicVideos('梦境科普', 1, 10).catch(() => null),
           sleepMasterAPI.getSleepMasters({ limit: 20 })
         ])

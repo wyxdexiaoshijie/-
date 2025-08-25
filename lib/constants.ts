@@ -10,118 +10,488 @@ export const COLORS = {
   starlight: "#e3f2fd",
 }
 
-export const MOCK_DREAMS = [
-  {
-    id: 1,
-    title: "飞翔的梦境",
-    images: ["/flying-dream-starry-night.png", "/placeholder.svg?height=300&width=400&text=飞翔梦境2"],
-    description: "在星空中自由飞翔，感受无重力的美妙。这是一个关于自由和解脱的梦境，通常代表着对现实束缚的渴望突破...",
-    content:
-      "梦见自己在夜空中飞翔，周围是闪烁的星星和柔和的月光。身体轻盈如羽毛，可以随意改变方向和高度。下方是熟悉的城市，但看起来如此渺小和宁静。这种飞翔的感觉带来了前所未有的自由感和快乐。",
-    likes: 234,
-    comments: 45,
-    author: "梦境探索者",
-    tags: ["飞翔", "自由", "星空"],
-    interpretation:
-      "飞翔梦境通常象征着对自由的渴望和对现实束缚的突破愿望。在心理学中，这类梦境反映了做梦者内心深处对独立和解脱的渴望。",
-    isFollowing: true,
-  },
-  {
-    id: 2,
-    title: "海洋深处的秘密",
-    images: ["/mystical-ocean-depths.png", "/placeholder.svg?height=300&width=400&text=海洋梦境2"],
-    description: "潜入深海，遇见发光的海洋生物，探索未知的水下世界...",
-    content:
-      "梦中我潜入了深蓝色的海洋，水中有着奇异的发光生物游来游去。海底有着美丽的珊瑚城堡，还有会说话的鱼儿。整个海底世界充满了神秘和魔法的气息。",
-    likes: 189,
-    comments: 32,
-    author: "深海漫游者",
-    tags: ["海洋", "探索", "神秘"],
-    interpretation: "海洋梦境代表着潜意识的探索和内心深处的情感。深海象征着未知的自我和隐藏的情感世界。",
-    isFollowing: false,
-  },
-  {
-    id: 3,
-    title: "时光隧道之旅",
-    images: ["/time-tunnel-cosmic.png", "/placeholder.svg?height=300&width=400&text=时光隧道2"],
-    description: "穿越时空隧道，回到童年时光，重新体验那些美好的回忆...",
-    content:
-      "在梦中我走进了一个闪闪发光的隧道，隧道的另一端是我的童年。我看到了小时候的自己在院子里玩耍，看到了已经去世的爷爷奶奶，一切都是那么真实和温暖。",
-    likes: 156,
-    comments: 28,
-    author: "时光旅人",
-    tags: ["时光", "童年", "回忆"],
-    interpretation: "时光隧道梦境反映了对过去的怀念和对美好时光的眷恋。这类梦境通常出现在生活压力较大时。",
-    isFollowing: true,
-  },
-  {
-    id: 4,
-    title: "森林精灵的邀请",
-    images: ["/magical-forest-spirits.png", "/placeholder.svg?height=300&width=400&text=森林精灵2"],
-    description: "在神秘森林中遇见会说话的动物和美丽的精灵...",
-    content:
-      "梦中我来到了一片神奇的森林，树木高大茂密，阳光透过树叶洒下斑驳的光影。森林里住着各种会说话的小动物，还有美丽的精灵在花间飞舞。",
-    likes: 203,
-    comments: 51,
-    author: "森林守护者",
-    tags: ["森林", "精灵", "魔法"],
-    interpretation: "森林精灵梦境象征着与自然的和谐以及内心的纯真。这反映了对简单生活的向往。",
-    isFollowing: true,
-  },
-  {
-    id: 5,
-    title: "星际穿越",
-    images: ["/placeholder.svg?height=300&width=400&text=星际穿越"],
-    description: "乘坐宇宙飞船穿越星系，探索未知的星球...",
-    content: "我驾驶着一艘闪亮的宇宙飞船，在浩瀚的宇宙中穿行。经过了无数颗美丽的星球，每一颗都有着独特的风景和生物。",
-    likes: 278,
-    comments: 63,
-    author: "宇宙探险家",
-    tags: ["宇宙", "探险", "未来"],
-    interpretation: "星际穿越梦境代表着对未知的好奇和探索精神。",
-    isFollowing: false,
-  },
-  {
-    id: 6,
-    title: "魔法学院",
-    images: ["/placeholder.svg?height=300&width=400&text=魔法学院"],
-    description: "在魔法学院学习各种神奇的魔法，结识魔法师朋友...",
-    content:
-      "梦中我成为了一名魔法学院的学生，学习各种神奇的咒语和魔法。学院里有会飞的书本、会说话的画像，还有各种神奇的生物。",
-    likes: 195,
-    comments: 38,
-    author: "魔法学徒",
-    tags: ["魔法", "学院", "奇幻"],
-    interpretation: "魔法学院梦境反映了对知识的渴望和对奇迹的向往。",
-    isFollowing: false,
-  },
-  {
-    id: 7,
-    title: "云端城堡",
-    images: ["/placeholder.svg?height=300&width=400&text=云端城堡"],
-    description: "漂浮在云端的美丽城堡，住着天使般的居民...",
-    content: "梦中我来到了一座漂浮在云端的城堡，城堡由白色的云朵和彩虹构成，居民都长着洁白的翅膀。",
-    likes: 167,
-    comments: 29,
-    author: "云端旅者",
-    tags: ["云朵", "城堡", "天使"],
-    interpretation: "云端城堡象征着对理想世界的向往和精神层面的追求。",
-    isFollowing: true,
-  },
-  {
-    id: 8,
-    title: "镜中世界",
-    images: ["/placeholder.svg?height=300&width=400&text=镜中世界"],
-    description: "穿过镜子进入另一个平行世界...",
-    content: "我走向一面古老的镜子，突然发现可以穿过镜面。镜子另一边是一个完全相反的世界，一切都是镜像的。",
-    likes: 142,
-    comments: 35,
-    author: "镜界探索者",
-    tags: ["镜子", "平行世界", "奇幻"],
-    interpretation: "镜中世界梦境反映了对自我认知的探索和内心的矛盾。",
-    isFollowing: false,
-  },
-]
+export const MOCK_DREAMS =  [
+        {
+            "_id": "68a6d00b1e7ae48dae8b508f",
+            "title": "月光下的舞会 2",
+            "description": "这是一个关于月光下的舞会的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的月光感受。整个场景如此真实，仿佛我真的置身于舞蹈的世界中。这种体验让我对浪漫有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "月光",
+                "舞蹈",
+                "浪漫"
+            ],
+            "author": "彗星",
+            "authorId": null,
+            "interpretation": "月光下的舞会通常象征着月光的渴望和对舞蹈的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对浪漫的向往。",
+            "isFollowing": false,
+            "likes": 158,
+            "comments": 18,
+            "createdAt": "2025-08-20T09:56:31.433Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b506d",
+            "title": "魔法学院",
+            "description": "这是一个关于魔法学院的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的魔法感受。整个场景如此真实，仿佛我真的置身于学院的世界中。这种体验让我对奇幻有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "魔法",
+                "学院",
+                "奇幻"
+            ],
+            "author": "氐宿",
+            "authorId": null,
+            "interpretation": "魔法学院通常象征着魔法的渴望和对学院的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对奇幻的向往。",
+            "isFollowing": false,
+            "likes": 403,
+            "comments": 52,
+            "createdAt": "2025-08-20T03:39:27.830Z",
+            "updatedAt": "2025-08-21T07:51:39.712Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5085",
+            "title": "心灵的河流",
+            "description": "这是一个关于心灵的河流的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的火焰感受。整个场景如此真实，仿佛我真的置身于山脉的世界中。这种体验让我对力量有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "火焰",
+                "山脉",
+                "力量"
+            ],
+            "author": "风语者",
+            "authorId": null,
+            "interpretation": "心灵的河流通常象征着火焰的渴望和对山脉的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对力量的向往。",
+            "isFollowing": false,
+            "likes": 442,
+            "comments": 37,
+            "createdAt": "2025-08-20T01:17:17.447Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b50a4",
+            "title": "飞翔的梦境 3",
+            "description": "这是一个关于飞翔的梦境的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的飞翔感受。整个场景如此真实，仿佛我真的置身于自由的世界中。这种体验让我对天空有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "飞翔",
+                "自由",
+                "天空"
+            ],
+            "author": "镜界探索者",
+            "authorId": null,
+            "interpretation": "飞翔的梦境通常象征着飞翔的渴望和对自由的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对天空的向往。",
+            "isFollowing": false,
+            "likes": 56,
+            "comments": 15,
+            "createdAt": "2025-08-20T00:46:36.572Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b50ac",
+            "title": "彩虹桥的尽头 3",
+            "description": "这是一个关于彩虹桥的尽头的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的彩虹感受。整个场景如此真实，仿佛我真的置身于希望的世界中。这种体验让我对美好有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "彩虹",
+                "希望",
+                "美好"
+            ],
+            "author": "银河",
+            "authorId": null,
+            "interpretation": "彩虹桥的尽头通常象征着彩虹的渴望和对希望的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对美好的向往。",
+            "isFollowing": false,
+            "likes": 267,
+            "comments": 69,
+            "createdAt": "2025-08-19T19:43:24.152Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b50cb",
+            "title": "月光下的舞会 4",
+            "description": "这是一个关于月光下的舞会的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的月光感受。整个场景如此真实，仿佛我真的置身于舞蹈的世界中。这种体验让我对浪漫有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "月光",
+                "舞蹈",
+                "浪漫"
+            ],
+            "author": "亢宿",
+            "authorId": null,
+            "interpretation": "月光下的舞会通常象征着月光的渴望和对舞蹈的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对浪漫的向往。",
+            "isFollowing": false,
+            "likes": 230,
+            "comments": 26,
+            "createdAt": "2025-08-19T14:14:30.157Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b507f",
+            "title": "声音的王国",
+            "description": "这是一个关于声音的王国的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的彩虹感受。整个场景如此真实，仿佛我真的置身于希望的世界中。这种体验让我对美好有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "彩虹",
+                "希望",
+                "美好"
+            ],
+            "author": "银河",
+            "authorId": null,
+            "interpretation": "声音的王国通常象征着彩虹的渴望和对希望的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对美好的向往。",
+            "isFollowing": false,
+            "likes": 432,
+            "comments": 78,
+            "createdAt": "2025-08-19T04:58:12.451Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b50be",
+            "title": "情感的海洋 3",
+            "description": "这是一个关于情感的海洋的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的动物感受。整个场景如此真实，仿佛我真的置身于交流的世界中。这种体验让我对和谐有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "动物",
+                "交流",
+                "和谐"
+            ],
+            "author": "空间行者",
+            "authorId": null,
+            "interpretation": "情感的海洋通常象征着动物的渴望和对交流的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对和谐的向往。",
+            "isFollowing": false,
+            "likes": 251,
+            "comments": 85,
+            "createdAt": "2025-08-18T19:47:51.480Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b50c4",
+            "title": "时光隧道之旅 4",
+            "description": "这是一个关于时光隧道之旅的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的时光感受。整个场景如此真实，仿佛我真的置身于童年的世界中。这种体验让我对回忆有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "时光",
+                "童年",
+                "回忆"
+            ],
+            "author": "织女",
+            "authorId": null,
+            "interpretation": "时光隧道之旅通常象征着时光的渴望和对童年的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对回忆的向往。",
+            "isFollowing": false,
+            "likes": 425,
+            "comments": 65,
+            "createdAt": "2025-08-18T07:09:41.870Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b506f",
+            "title": "镜中世界",
+            "description": "这是一个关于镜中世界的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的镜子感受。整个场景如此真实，仿佛我真的置身于平行世界的世界中。这种体验让我对奇幻有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "镜子",
+                "平行世界",
+                "奇幻"
+            ],
+            "author": "晨曦守护",
+            "authorId": null,
+            "interpretation": "镜中世界通常象征着镜子的渴望和对平行世界的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对奇幻的向往。",
+            "isFollowing": false,
+            "likes": 111,
+            "comments": 78,
+            "createdAt": "2025-08-18T01:34:02.329Z",
+            "updatedAt": "2025-08-21T07:51:39.712Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b507d",
+            "title": "重力消失的空间",
+            "description": "这是一个关于重力消失的空间的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的云朵感受。整个场景如此真实，仿佛我真的置身于城堡的世界中。这种体验让我对天使有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "云朵",
+                "城堡",
+                "天使"
+            ],
+            "author": "镜界探索者",
+            "authorId": null,
+            "interpretation": "重力消失的空间通常象征着云朵的渴望和对城堡的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对天使的向往。",
+            "isFollowing": true,
+            "likes": 169,
+            "comments": 7,
+            "createdAt": "2025-08-18T00:25:09.451Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b50c8",
+            "title": "云端城堡 4",
+            "description": "这是一个关于云端城堡的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的云朵感受。整个场景如此真实，仿佛我真的置身于城堡的世界中。这种体验让我对天使有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "云朵",
+                "城堡",
+                "天使"
+            ],
+            "author": "心宿",
+            "authorId": null,
+            "interpretation": "云端城堡通常象征着云朵的渴望和对城堡的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对天使的向往。",
+            "isFollowing": false,
+            "likes": 101,
+            "comments": 50,
+            "createdAt": "2025-08-17T16:00:16.233Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5068",
+            "title": "飞翔的梦境",
+            "description": "这是一个关于飞翔的梦境的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的飞翔感受。整个场景如此真实，仿佛我真的置身于自由的世界中。这种体验让我对天空有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "飞翔",
+                "自由",
+                "天空"
+            ],
+            "author": "宇宙诗人",
+            "authorId": null,
+            "interpretation": "飞翔的梦境通常象征着飞翔的渴望和对自由的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对天空的向往。",
+            "isFollowing": true,
+            "likes": 185,
+            "comments": 63,
+            "createdAt": "2025-08-17T07:45:46.290Z",
+            "updatedAt": "2025-08-21T07:51:39.712Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b507b",
+            "title": "深海宫殿",
+            "description": "这是一个关于深海宫殿的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的宇宙感受。整个场景如此真实，仿佛我真的置身于探险的世界中。这种体验让我对未来有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "宇宙",
+                "探险",
+                "未来"
+            ],
+            "author": "星空漫步者",
+            "authorId": null,
+            "interpretation": "深海宫殿通常象征着宇宙的渴望和对探险的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对未来的向往。",
+            "isFollowing": false,
+            "likes": 204,
+            "comments": 8,
+            "createdAt": "2025-08-17T07:15:53.373Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5071",
+            "title": "月光下的舞会",
+            "description": "这是一个关于月光下的舞会的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的月光感受。整个场景如此真实，仿佛我真的置身于舞蹈的世界中。这种体验让我对浪漫有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "月光",
+                "舞蹈",
+                "浪漫"
+            ],
+            "author": "织女",
+            "authorId": null,
+            "interpretation": "月光下的舞会通常象征着月光的渴望和对舞蹈的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对浪漫的向往。",
+            "isFollowing": false,
+            "likes": 288,
+            "comments": 52,
+            "createdAt": "2025-08-17T03:33:02.164Z",
+            "updatedAt": "2025-08-21T07:51:39.712Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b50b3",
+            "title": "冰雪王国 3",
+            "description": "这是一个关于冰雪王国的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的飞翔感受。整个场景如此真实，仿佛我真的置身于自由的世界中。这种体验让我对天空有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "飞翔",
+                "自由",
+                "天空"
+            ],
+            "author": "星际使者",
+            "authorId": null,
+            "interpretation": "冰雪王国通常象征着飞翔的渴望和对自由的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对天空的向往。",
+            "isFollowing": false,
+            "likes": 436,
+            "comments": 81,
+            "createdAt": "2025-08-16T17:38:30.899Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b50ad",
+            "title": "月光下的舞会 3",
+            "description": "这是一个关于月光下的舞会的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的月光感受。整个场景如此真实，仿佛我真的置身于舞蹈的世界中。这种体验让我对浪漫有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "月光",
+                "舞蹈",
+                "浪漫"
+            ],
+            "author": "彩虹编织者",
+            "authorId": null,
+            "interpretation": "月光下的舞会通常象征着月光的渴望和对舞蹈的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对浪漫的向往。",
+            "isFollowing": false,
+            "likes": 37,
+            "comments": 50,
+            "createdAt": "2025-08-16T09:32:15.101Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5080",
+            "title": "触感的迷宫",
+            "description": "这是一个关于触感的迷宫的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的月光感受。整个场景如此真实，仿佛我真的置身于舞蹈的世界中。这种体验让我对浪漫有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "月光",
+                "舞蹈",
+                "浪漫"
+            ],
+            "author": "云端旅者",
+            "authorId": null,
+            "interpretation": "触感的迷宫通常象征着月光的渴望和对舞蹈的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对浪漫的向往。",
+            "isFollowing": true,
+            "likes": 227,
+            "comments": 51,
+            "createdAt": "2025-08-16T02:56:39.339Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b50af",
+            "title": "会说话的动物 3",
+            "description": "这是一个关于会说话的动物的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的动物感受。整个场景如此真实，仿佛我真的置身于交流的世界中。这种体验让我对和谐有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "动物",
+                "交流",
+                "和谐"
+            ],
+            "author": "星光使者",
+            "authorId": null,
+            "interpretation": "会说话的动物通常象征着动物的渴望和对交流的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对和谐的向往。",
+            "isFollowing": false,
+            "likes": 480,
+            "comments": 9,
+            "createdAt": "2025-08-15T19:08:50.969Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        },
+        {
+            "_id": "68a6d00b1e7ae48dae8b5094",
+            "title": "火焰山脉 2",
+            "description": "这是一个关于火焰山脉的神奇梦境，充满了奇幻色彩和深刻寓意...",
+            "content": "在这个梦境中，我体验了前所未有的火焰感受。整个场景如此真实，仿佛我真的置身于山脉的世界中。这种体验让我对力量有了全新的理解和感悟。梦境中的每一个细节都深深印在我的脑海里，让我久久难以忘怀。",
+            "images": [
+                "https://images.unsplash.com/photo-1583212292454-1fe6229603b7?w=400&h=300&fit=crop",
+                "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop"
+            ],
+            "tags": [
+                "火焰",
+                "山脉",
+                "力量"
+            ],
+            "author": "彩虹编织者",
+            "authorId": null,
+            "interpretation": "火焰山脉通常象征着火焰的渴望和对山脉的探索。在心理学角度来看，这类梦境反映了做梦者内心深处对力量的向往。",
+            "isFollowing": true,
+            "likes": 69,
+            "comments": 60,
+            "createdAt": "2025-08-15T18:57:26.313Z",
+            "updatedAt": "2025-08-21T07:51:39.713Z",
+            "__v": 0
+        }
+    ]
 
 // 增加更多星图用户
 export const MOCK_STAR_USERS = [
