@@ -79,44 +79,26 @@ export class MusicCacheService {
     try {
       console.log(`🎵 正在请求${category}音乐...`)
 
-      // 手动超时处理
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Request timeout')), 8000)
-      )
+      // 使用内部代理API，避免CORS问题
+      const response = await fetch('/api/music/proxy', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ category })
+      })
 
-      const fetchPromise = fetch(
-        `${this.API_BASE_URL}?sort=${encodeURIComponent(category)}&format=json`,
-        {
-          method: 'GET',
-          redirect: 'follow', // 明确支持重定向
-          credentials: 'omit' // 不发送cookies避免CORS问题
-        }
-      )
-
-      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response
-
-      console.log(`📡 ${category}音乐请求响应: ${response.status} ${response.statusText}`)
+      console.log(`📡 ${category}音乐代理请求响应: ${response.status} ${response.statusText}`)
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+        throw new Error(`代理API请求失败: ${response.status} ${response.statusText}`)
       }
 
-      const data: MusicAPIResponse = await response.json()
-      console.log(`✅ ${category}音乐数据获取成功:`, data.data?.name || '未知歌曲')
+      const result = await response.json()
+      console.log(`✅ ${category}音乐数据获取成功:`, result.data?.title || '未知歌曲')
 
-      if (data.code === 1 && data.data) {
-        return {
-          _id: `music_${category}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          title: data.data.name || '未知歌曲',
-          artist: data.data.artistsname || '网易云音乐',
-          duration: '3:30', // 默认时长
-          cover: data.data.picurl || 'http://music.163.com/song/media/outer/url?id=158655',
-          url: data.data.url || 'http://music.163.com/song/media/outer/url?id=158655',
-          category: category,
-          playCount: Math.floor(Math.random() * 100000),
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        }
+      if (result.success && result.data) {
+        return result.data
       }
 
       return null

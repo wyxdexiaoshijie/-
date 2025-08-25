@@ -245,117 +245,6 @@ export const sleepMasterAPI = {
   },
 };
 
-// 视频相关API
-export const videoAPI = {
-  // 获取视频列表（通用）
-  getVideos: async (params?: {
-    page?: number;
-    limit?: number;
-    category?: string;
-    search?: string;
-  }) => {
-    const searchParams = new URLSearchParams();
-    if (params?.page) searchParams.append('page', params.page.toString());
-    if (params?.limit) searchParams.append('limit', params.limit.toString());
-    if (params?.category) searchParams.append('category', params.category);
-    if (params?.search) searchParams.append('search', params.search);
-
-    const queryString = searchParams.toString();
-    const endpoint = queryString ? `/videos?${queryString}` : '/videos';
-
-    return apiRequest(endpoint);
-  },
-
-  // 获取公开视频列表（用于内容中心）
-  getPublicVideos: async (category?: string, page = 1, limit = 10) => {
-    const searchParams = new URLSearchParams();
-    searchParams.append('type', 'public');
-    searchParams.append('page', page.toString());
-    searchParams.append('limit', limit.toString());
-    if (category) searchParams.append('category', category);
-
-    return apiRequest(`/videos?${searchParams.toString()}`);
-  },
-
-  // 获取用户视频列表
-  getUserVideos: async (userId: string, page = 1, limit = 20) => {
-    const searchParams = new URLSearchParams();
-    searchParams.append('type', 'user');
-    searchParams.append('userId', userId);
-    searchParams.append('page', page.toString());
-    searchParams.append('limit', limit.toString());
-
-    return apiRequest(`/videos?${searchParams.toString()}`);
-  },
-
-  // 获取梦境相关视频
-  getDreamVideos: async (dreamId: string) => {
-    const searchParams = new URLSearchParams();
-    searchParams.append('type', 'dream');
-    searchParams.append('dreamId', dreamId);
-
-    return apiRequest(`/videos?${searchParams.toString()}`);
-  },
-
-  // 获取单个视频详情
-  getVideo: async (id: string, incrementView = false) => {
-    const params = incrementView ? '?incrementView=true' : '';
-    return apiRequest(`/videos/${id}${params}`);
-  },
-
-  // 创建视频生成任务
-  createVideoTask: async (dreamId: string, userId: string, userName: string, generationParams: any = {}) => {
-    return apiRequest('/videos', {
-      method: 'POST',
-      body: JSON.stringify({
-        dreamId,
-        userId,
-        userName,
-        generationParams
-      }),
-    });
-  },
-
-  // 更新视频状态
-  updateVideoStatus: async (id: string, status: string, additionalData: any = {}) => {
-    return apiRequest(`/videos/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        status,
-        ...additionalData
-      }),
-    });
-  },
-
-  // 删除视频
-  deleteVideo: async (id: string, userId: string) => {
-    return apiRequest(`/videos/${id}`, {
-      method: 'DELETE',
-      body: JSON.stringify({ userId }),
-    });
-  },
-
-  // 增加视频播放次数
-  incrementViewCount: async (id: string) => {
-    return videoAPI.getVideo(id, true);
-  },
-
-  // 创建新视频（兼容旧接口）
-  createVideo: async (videoData: {
-    title: string;
-    duration: string;
-    thumbnail: string;
-    url: string;
-    description?: string;
-    category?: string;
-  }) => {
-    return apiRequest('/videos', {
-      method: 'POST',
-      body: JSON.stringify(videoData),
-    });
-  },
-};
-
 // 徽章相关API（从数据库获取）
 export const badgeAPI = {
   // 获取徽章列表
@@ -378,7 +267,6 @@ export default {
   comment: commentAPI,
   user: userAPI,
   music: musicAPI,
-  video: videoAPI,
   sleepMaster: sleepMasterAPI,
   badge: badgeAPI,
 };
